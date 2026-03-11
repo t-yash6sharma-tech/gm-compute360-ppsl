@@ -77,5 +77,38 @@
     "input_tokens": 1054105,
     "output_tokens": 20426,
     "total_tokens": 1074531
+  },
+  {
+    "date": "2026-03-11",
+    "timestamp": "2026-03-11T17-16-06",
+    "score": 59,
+    "pct": 49.2,
+    "grade": "D",
+    "scoring_method": "llm",
+    "deep": true,
+    "agent": "claude",
+    "git_ref": "f23231e",
+    "git_branch": "gm_compute_foundry",
+    "foundry_version": "unknown",
+    "prompt_version": "v4.0-parallel",
+    "tasks_generated": [
+      "34",
+      "35",
+      "36",
+      "37",
+      "38",
+      "39",
+      "40",
+      "41",
+      "42",
+      "43"
+    ],
+    "report_dir": "2026-03-11T17-16-06",
+    "scorecard_link": ".foundry/score/reports/2026-03-11T17-16-06/MATURITY_SCORECARD.json",
+    "repo_type": "data-pipeline",
+    "cost_usd": 2.2971927500000002,
+    "input_tokens": 1178709,
+    "output_tokens": 26950,
+    "total_tokens": 1205659
   }
 ]

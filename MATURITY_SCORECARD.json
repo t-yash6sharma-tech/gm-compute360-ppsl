@@ -1,453 +1,450 @@
 {
   "scoring_method": "llm",
   "overall_score": {
-    "total": "17/120",
-    "percentage": 14.2,
-    "grade": "F",
-    "maturity_level": "Critical",
-    "inconclusive_count": 11
+    "total": "59/120",
+    "percentage": 49.2,
+    "grade": "D",
+    "maturity_level": "Poor",
+    "inconclusive_count": 10
   },
   "criteria_scores": {
     "testing": {
-      "score": 0,
+      "score": 2,
       "name": "Testing & Quality Assurance",
       "confidence": "high",
       "findings": [
-        "Repository has only 2 total tracked files and 2 commits \u2014 it is essentially an empty scaffold with no source code yet",
-        "No test files exist anywhere in the repository (no tests/ directory, no test files of any kind)",
-        "No test runner configuration, no coverage config, no CI pipeline",
-        "A testing standards cast exists at .foundry/casts/testing.md outlining testing aspirations (use tests/ dir, mock externals, ship tests with features) but none have been implemented",
-        "CLAUDE.md documents testing requirements but no testing framework or infrastructure has been set up"
+        "No test files exist anywhere in the repository (no test_*.py, *_test.py, or conftest.py found)",
+        "Test infrastructure is configured: pytest in pyproject.toml with testpaths=['tests'] and strict-markers, pytest-cov in dev dependencies, Makefile coverage target",
+        "CI pipeline (bitbucket-pipelines.yml) defines a test step running pytest on all branches and PRs, but there are no tests to run",
+        "No source code exists yet either (src/ directory is empty), so the repo is in a skeleton/scaffolding state",
+        "No coverage thresholds or enforcement configured \u2014 coverage target in Makefile measures but does not enforce minimums",
+        "Ruff linting is configured with security-relevant rules (S, B selects) and tests/ path is pre-configured for ignoring assert warnings"
       ],
       "issues": [
         {
           "severity": "high",
-          "issue": "No tests exist in the repository",
-          "recommendation": "Once source code is added, establish a testing framework appropriate to the chosen language and add tests in the tests/ directory as outlined in the testing cast"
-        },
-        {
-          "severity": "high",
-          "issue": "No CI pipeline configured to run tests automatically",
-          "recommendation": "Set up CI (e.g., Bitbucket Pipelines given the Bitbucket integration in foundry config) to run tests on every push/PR"
+          "issue": "Zero test files exist in the repository",
+          "recommendation": "Create tests/ directory with test files as source code is developed. The infrastructure is ready \u2014 just needs actual tests."
         },
         {
           "severity": "medium",
-          "issue": "No test infrastructure or framework configured",
-          "recommendation": "Choose and configure a test runner and coverage tool once the primary language/framework is decided"
+          "issue": "No coverage threshold enforcement",
+          "recommendation": "Add --cov-fail-under=80 (or appropriate threshold) to the CI pytest command and Makefile coverage target"
+        },
+        {
+          "severity": "medium",
+          "issue": "CI test step will pass vacuously with no tests",
+          "recommendation": "Consider adding --strict flag or a minimum test count check to prevent empty test suites from passing CI"
         }
       ],
       "inconclusive_aspects": [
-        "Repository appears to be in initial scaffolding phase with no source code yet \u2014 testing is not applicable until code exists"
+        "Repository appears to be in early scaffolding phase with no source code yet \u2014 test absence may be expected at this stage"
       ]
     },
     "code_quality": {
-      "score": 1,
+      "score": 5,
       "name": "Code Hygiene & Maintainability",
       "confidence": "high",
       "findings": [
-        "Repository contains zero source code files \u2014 only foundry scaffolding markdown files, CLAUDE.md, AGENTS.md, and .gitignore are tracked.",
-        "No linter, formatter, or type-checker configuration exists (no .eslintrc, ruff.toml, pyproject.toml, tsconfig.json, etc.).",
-        "No pre-commit hooks, CI/CD pipeline, or any automated quality enforcement mechanism is present.",
-        "No tests or testing framework exists in the repository.",
-        "CLAUDE.md documents coding standards (lint, test, security rules) but none are enforced through tooling \u2014 they are purely aspirational documentation with no implementation."
+        "Ruff linter and formatter configured in pyproject.toml with a broad rule set (E, F, W, I, N, UP, S, B, A, C4, SIM) \u2014 good modern Python tooling choice",
+        "Pre-commit hooks are well-configured: ruff lint+format, trailing-whitespace, end-of-file-fixer, check-yaml, detect-private-key, gitleaks (secrets scanning), and gitlint (commit message linting)",
+        "CI (Bitbucket Pipelines) enforces lint and test as blocking gates on default, pull-request, and master branches \u2014 lint failures will block merges",
+        "No actual Python source code exists yet (no .py files in src/ or tests/) \u2014 all tooling is scaffolding with zero code to enforce against",
+        "No type checking configured (no mypy or pyright in pyproject.toml or dev dependencies)",
+        "Zero suppression bypasses (noqa, type: ignore) found \u2014 expected given no source code exists"
       ],
       "issues": [
         {
           "severity": "high",
-          "issue": "No linter or formatter is configured for any language",
-          "recommendation": "Add a linter and formatter appropriate to the project's primary language once source code is added (e.g., ruff for Python, ESLint+Prettier for JS/TS)"
-        },
-        {
-          "severity": "high",
-          "issue": "No CI/CD pipeline or pre-commit hooks to enforce code quality",
-          "recommendation": "Set up a CI pipeline (e.g., Bitbucket Pipelines) and/or .pre-commit-config.yaml with lint, format, and type-check steps"
-        },
-        {
-          "severity": "high",
-          "issue": "No tests or testing framework present",
-          "recommendation": "Add a testing framework and test directory before writing application code"
+          "issue": "No source code exists \u2014 tooling configs are untested scaffolding with no proof they work in practice",
+          "recommendation": "Add initial source module and test to validate the entire lint/test/CI pipeline end-to-end"
         },
         {
           "severity": "medium",
-          "issue": "CLAUDE.md documents 'run lint \u2192 test before submitting any PR' but no tooling exists to enforce this",
-          "recommendation": "Implement the documented standards with actual tooling configs and CI gates"
-        }
-      ],
-      "inconclusive_aspects": [
-        "This appears to be a brand-new repo with only scaffolding \u2014 code hygiene tooling may be planned but not yet implemented"
-      ]
-    },
-    "security": {
-      "score": 3,
-      "name": "Security Posture",
-      "confidence": "high",
-      "findings": [
-        "`.env` is listed in .gitignore, preventing accidental secret commits",
-        "SECURITY.md documents credential handling practices and reporting procedures",
-        "Security cast (.foundry/casts/security.md) defines hard rules: no secrets in code, no eval, no query concatenation, parameterized queries",
-        "No hardcoded secrets, API keys, passwords, or private keys found in tracked files",
-        "No CI/CD pipeline exists \u2014 no bitbucket-pipelines.yml, Jenkinsfile, or any CI config",
-        "No security scanning tools configured: no SAST (bandit, semgrep, sonar), no dependency scanning (snyk, dependabot, renovate, trivy), no pre-commit hooks"
-      ],
-      "issues": [
-        {
-          "severity": "high",
-          "issue": "No CI/CD pipeline with security scanning steps",
-          "recommendation": "Add bitbucket-pipelines.yml with SAST and dependency scanning stages (e.g., Snyk pipe, semgrep)"
-        },
-        {
-          "severity": "high",
-          "issue": "No dependency vulnerability scanning configured",
-          "recommendation": "Add Snyk, Dependabot, or Renovate for automated dependency vulnerability alerts"
-        },
-        {
-          "severity": "medium",
-          "issue": "No SAST tooling configured (bandit, semgrep, SonarQube)",
-          "recommendation": "Add at least one SAST tool to the pipeline or as a pre-commit hook"
-        },
-        {
-          "severity": "medium",
-          "issue": ".gitignore does not exclude credential file types (.pem, .key, .p12, .jks, credentials.json, service-account*.json)",
-          "recommendation": "Add common credential file patterns to .gitignore as a safety net"
+          "issue": "No type checker (mypy or pyright) configured despite targeting Python 3.11",
+          "recommendation": "Add mypy or pyright to dev dependencies and configure [tool.mypy] in pyproject.toml; add type-check step to CI"
         },
         {
           "severity": "low",
-          "issue": "No pre-commit hooks for secret detection (e.g., detect-secrets, gitleaks)",
-          "recommendation": "Add .pre-commit-config.yaml with detect-secrets or gitleaks hook"
+          "issue": "CI runs ruff check but not ruff format --check, so formatting is only enforced via pre-commit (local), not in CI",
+          "recommendation": "Add 'ruff format --check src/ tests/' to the CI lint step to catch formatting issues that bypass pre-commit"
         }
       ],
       "inconclusive_aspects": [
-        "CI/CD may be configured at the Bitbucket project/org level rather than in-repo",
-        "Dependency scanning may be handled by an org-wide Snyk or similar tool",
-        "This appears to be a very early-stage repo (2 commits) \u2014 security tooling may be planned but not yet implemented"
+        "Whether the pre-commit hooks and CI pipeline have ever actually run successfully against real code"
       ]
     },
-    "cicd": {
-      "score": 0,
-      "name": "CI/CD Pipeline",
+    "security": {
+      "score": 6,
+      "name": "Security Posture",
       "confidence": "high",
       "findings": [
-        "No CI/CD configuration files exist in the repository (no bitbucket-pipelines.yml, Jenkinsfile, .github/workflows, .gitlab-ci.yml, or any other CI config)",
-        "Repository is in very early stages with only 2 commits and no application code, tests, or build infrastructure",
-        "CLAUDE.md references 'run lint \u2192 test before submitting any pr' but no CI automation enforces this",
-        "No Makefile, Dockerfile, tox.ini, or any build/test automation files present"
+        "Strong .gitignore: explicitly excludes .env, .env.*, *.pem, *.key, *.p12, *.pfx under a dedicated 'Secrets & credentials' section",
+        "Pre-commit hooks include gitleaks (secret scanning) and detect-private-key from pre-commit-hooks, providing local secret leak prevention",
+        "Ruff is configured with 'S' (bandit) lint rules enabled in pyproject.toml, providing SAST-equivalent security linting for Python code",
+        ".env.example exists with safe placeholder values; setup.sh properly copies it to .env without committing secrets",
+        "No dependency vulnerability scanning (no pip-audit, safety, Snyk, or similar) configured in CI or Makefile",
+        "No hardcoded secrets found in any tracked files \u2014 grep for passwords, API keys, AWS keys, and private keys all returned clean"
       ],
       "issues": [
         {
-          "severity": "high",
-          "issue": "No CI/CD pipeline exists \u2014 no automated quality checks run on any change",
-          "recommendation": "Add a CI configuration file (e.g., bitbucket-pipelines.yml given the Bitbucket integration references in CLAUDE.md) with at minimum lint and test steps that block merges on failure"
-        },
-        {
-          "severity": "high",
-          "issue": "No quality gates prevent bad code from being merged",
-          "recommendation": "Configure branch protection rules requiring CI checks to pass before merge, and add linting/testing steps to the pipeline"
-        }
-      ],
-      "inconclusive_aspects": [
-        "CI/CD may be planned to be added via Bitbucket Pipelines given references in CLAUDE.md to Bitbucket integration, but nothing is configured yet"
-      ]
-    },
-    "infrastructure": {
-      "score": 0,
-      "name": "Infrastructure & Deployment",
-      "confidence": "high",
-      "findings": [
-        "The repository contains no application source code \u2014 only foundry scaffolding files (AGENTS.md, CLAUDE.md, .gitignore, .foundry/ config).",
-        "No Dockerfile, docker-compose, or .dockerignore found.",
-        "No CI/CD pipeline configuration (no .github/workflows, no Jenkinsfile, no bitbucket-pipelines.yml, no .gitlab-ci.yml).",
-        "No Infrastructure-as-Code files (no Terraform, CloudFormation, Pulumi, Kubernetes manifests, or Helm charts).",
-        "No build or packaging configuration of any kind (no package.json, pyproject.toml, Makefile, build.sbt, Cargo.toml, go.mod, etc.).",
-        "No environment/config management, no database migrations, no deployment documentation exists."
-      ],
-      "issues": [
-        {
-          "severity": "high",
-          "issue": "No infrastructure or deployment mechanism exists whatsoever \u2014 the repo is an empty scaffold with no source code.",
-          "recommendation": "Once application code is added, establish containerization (Dockerfile), CI/CD pipelines, environment configuration management, and deployment documentation."
-        },
-        {
-          "severity": "high",
-          "issue": "No CI/CD pipeline configured.",
-          "recommendation": "Add a CI/CD configuration file (e.g., bitbucket-pipelines.yml given the Bitbucket integration in foundry) with build, test, and deploy stages."
+          "severity": "medium",
+          "issue": "No dependency vulnerability scanning in CI pipeline",
+          "recommendation": "Add pip-audit or safety to the CI pipeline (bitbucket-pipelines.yml) and/or Makefile to catch known CVEs in dependencies"
         },
         {
           "severity": "medium",
-          "issue": "No environment or config management strategy.",
-          "recommendation": "Implement environment-based configuration using env vars or a config library appropriate to the chosen language/framework."
+          "issue": "No dedicated SAST step in CI \u2014 ruff S rules run only locally via pre-commit and in lint step but are not labeled as security scanning",
+          "recommendation": "Consider adding an explicit security scanning step in bitbucket-pipelines.yml (e.g., bandit or semgrep) for defense-in-depth beyond ruff's S rules"
+        },
+        {
+          "severity": "low",
+          "issue": "No dependency update automation (Renovate, Dependabot) configured",
+          "recommendation": "Configure Renovate or Dependabot to get automated PRs for dependency updates when production dependencies are added"
+        }
+      ],
+      "inconclusive_aspects": [
+        "Dependency scanning may be handled by an org-wide Snyk or similar tool at the Bitbucket/organization level",
+        "Repo has no source code yet (only scaffolding) \u2014 many security concerns around input validation, SQL injection, auth are not yet applicable"
+      ]
+    },
+    "cicd": {
+      "score": 5,
+      "name": "CI/CD Pipeline",
+      "confidence": "high",
+      "findings": [
+        "Bitbucket Pipelines CI config exists with lint (ruff) and test (pytest) steps running on every push, PRs, and master branch",
+        "Parallel execution of lint and test steps with pip caching configured",
+        "Pre-commit hooks provide local quality gates: ruff lint/format, trailing whitespace, secret detection (gitleaks), merge conflict checks",
+        "No coverage enforcement in CI (--cov-fail-under not set); coverage target exists in Makefile but is not used in pipeline",
+        "No security scanning (bandit, safety, trivy) in CI pipeline; gitleaks only runs as a pre-commit hook locally",
+        "No build/deploy steps, no artifact publishing, no type checking (mypy) in CI"
+      ],
+      "issues": [
+        {
+          "severity": "medium",
+          "issue": "No coverage threshold enforced in CI",
+          "recommendation": "Add --cov-fail-under=80 (or appropriate threshold) to the pytest step in bitbucket-pipelines.yml"
+        },
+        {
+          "severity": "medium",
+          "issue": "No security scanning in CI pipeline",
+          "recommendation": "Add a bandit or safety scan step to the pipeline; gitleaks pre-commit hook only runs locally and can be bypassed"
+        },
+        {
+          "severity": "low",
+          "issue": "No type checking in CI",
+          "recommendation": "Add mypy or pyright as a CI step for static type checking"
+        },
+        {
+          "severity": "low",
+          "issue": "No deployment or build verification step",
+          "recommendation": "Add a build step (e.g., pip install -e . or python -m build) and deployment automation when ready"
+        }
+      ],
+      "inconclusive_aspects": [
+        "Branch protection settings (required approvals, required status checks) are configured in Bitbucket UI and cannot be verified from repo alone",
+        "Deployment pipeline may be handled by a separate infrastructure or platform team"
+      ]
+    },
+    "infrastructure": {
+      "score": 3,
+      "name": "Infrastructure & Deployment",
+      "confidence": "high",
+      "findings": [
+        "CI pipeline exists in bitbucket-pipelines.yml with parallel lint and test steps for default, PR, and master branches",
+        "No Dockerfile, no container strategy, no orchestration or IaC \u2014 no path from code to production deployment",
+        "No source code exists yet in src/ \u2014 the pipeline is scaffolded but has no deployable artifact or deployment mechanism",
+        "Good developer setup: scripts/setup.sh bootstraps venv, deps, pre-commit hooks, and .env from .env.example",
+        "Pre-commit config includes security checks (gitleaks, detect-private-key) and code quality (ruff, gitlint)",
+        "CI image uses python:3.11-slim (not fully pinned to patch version) and pipeline only runs lint+test \u2014 no build/deploy stages"
+      ],
+      "issues": [
+        {
+          "severity": "high",
+          "issue": "No deployment mechanism exists \u2014 no Dockerfile, no IaC, no deploy scripts, no DAG definitions, no job packaging for a data pipeline",
+          "recommendation": "Define how this pipeline runs in production (e.g., Airflow DAG, containerized Spark job, scheduled Lambda) and add the corresponding deployment artifacts"
+        },
+        {
+          "severity": "high",
+          "issue": "No source code in src/ yet \u2014 the project is purely scaffolding with no deployable artifact",
+          "recommendation": "Implement the data pipeline code and corresponding deployment configuration together"
+        },
+        {
+          "severity": "medium",
+          "issue": "CI pipeline only runs lint and test \u2014 no build, package, or deploy stages",
+          "recommendation": "Add CI stages for building artifacts and deploying to staging/production environments"
+        },
+        {
+          "severity": "medium",
+          "issue": "CI base image python:3.11-slim is not pinned to a specific patch version",
+          "recommendation": "Pin to a specific digest or patch version (e.g., python:3.11.9-slim) for reproducible builds"
+        },
+        {
+          "severity": "low",
+          "issue": "No environment separation beyond a basic .env.example with APP_ENV=development",
+          "recommendation": "Add environment-specific configuration (staging, production) with proper config management (pydantic-settings or similar)"
+        }
+      ],
+      "inconclusive_aspects": [
+        "Data pipeline deployment strategy (Airflow, Spark, etc.) may be planned but not yet implemented \u2014 docs reference 'production pipeline schedule' suggesting future deployment plans",
+        "Infrastructure/IaC may live in a separate repository \u2014 no references found to confirm or deny"
+      ]
+    },
+    "observability": {
+      "score": 1,
+      "name": "Observability & Reliability",
+      "confidence": "high",
+      "findings": [
+        "No Python source files exist \u2014 src/ directory is empty, so there is zero runtime code to instrument or observe",
+        "A logging standards cast (.foundry/casts/logging.md) defines log levels and rotation policy, but nothing is implemented",
+        "The project vision (.foundry/vision.md) mentions 'observable by default' with structured logs as an aspiration, but no code backs this up",
+        "No logging framework, metrics, error reporting, retry logic, or any resilience patterns are present",
+        "CI pipeline exists (bitbucket-pipelines.yml) with lint and test steps, but there is no application code to run against",
+        "Previous maturity reports already scored Observability & Reliability at 0/10"
+      ],
+      "issues": [
+        {
+          "severity": "high",
+          "issue": "No logging implementation exists \u2014 zero source code files in the repository",
+          "recommendation": "Implement the pipeline source code with structured logging (e.g., Python's logging module or structlog) following the standards in .foundry/casts/logging.md"
+        },
+        {
+          "severity": "high",
+          "issue": "No error handling or resilience patterns (retry, circuit breaker, timeouts)",
+          "recommendation": "When implementing the data pipeline, add retry logic (e.g., tenacity) for external calls and proper exception handling with contextual error messages"
+        },
+        {
+          "severity": "high",
+          "issue": "No metrics or monitoring instrumentation",
+          "recommendation": "Add basic metrics collection (e.g., pipeline run duration, record counts, error rates) using a library like prometheus_client or structlog metrics"
+        },
+        {
+          "severity": "medium",
+          "issue": "No alerting or failure notification mechanism defined",
+          "recommendation": "Implement on_failure callbacks or alerting integration for pipeline failures"
         }
       ],
       "inconclusive_aspects": []
     },
-    "observability": {
-      "score": 0,
-      "name": "Observability & Reliability",
-      "confidence": "high",
-      "findings": [
-        "Repository contains only project scaffolding files (CLAUDE.md, AGENTS.md, .foundry config, .gitignore) with no application source code.",
-        "No logging framework or configuration found.",
-        "No metrics, health checks, distributed tracing, or error reporting infrastructure.",
-        "No error handling or resilience patterns (retry, circuit breaker, timeout, graceful shutdown).",
-        "The .foundry/casts/logging.md exists but is a template/cast for agent instructions, not actual logging implementation."
-      ],
-      "issues": [
-        {
-          "severity": "high",
-          "issue": "No application code exists in the repository, so there is zero observability or reliability infrastructure.",
-          "recommendation": "Once application code is added, implement structured logging, error handling, and appropriate observability tooling for the chosen language and framework."
-        }
-      ],
-      "inconclusive_aspects": [
-        "Repository appears to be in initial scaffolding phase \u2014 observability will need to be evaluated once application code is added."
-      ]
-    },
     "documentation": {
-      "score": 3,
+      "score": 7,
       "name": "Documentation & Knowledge",
       "confidence": "high",
       "findings": [
-        "No README.md exists - the single most important documentation file is completely absent",
-        "No source code exists in the repository - only foundry scaffolding/configuration files, making documentation assessment limited to meta-docs",
-        "CLAUDE.md and AGENTS.md provide good agent-oriented guidance with security rules, git conventions, and task workflow - but these serve AI agents, not human developers",
-        "CONTRIBUTING.md exists but has critical TODO placeholders for setup and dev commands sections",
-        "Vision.md is entirely TODO placeholders - purpose, principles, milestones, tech stack all undefined",
-        "CHANGELOG.md, SECURITY.md, and CONTRIBUTORS.md exist with some content, showing foundry scaffolding generated boilerplate docs",
-        "The docs/ directory referenced in CLAUDE.md and repo-map.md does not exist, nor does docs/instructions.md which is referenced as the primary instruction source"
+        "README.md is comprehensive: covers purpose, setup instructions, usage commands (make targets), project structure, CI/CD, and links to supporting docs",
+        "Strong supporting documentation ecosystem: CONTRIBUTING.md (with branching, commits, PR checklist, rollback procedures), CHANGELOG.md (keep-a-changelog format), SECURITY.md (reporting contact, credential handling), AGENTS.md (AI agent operating contract)",
+        "Extensive AI agent documentation via CLAUDE.md, AGENTS.md, docs/instructions.md, and 14 cast files in .foundry/casts/ covering code-style, security, testing, collaboration, debugging, etc.",
+        "Project vision document (.foundry/vision.md) provides clear purpose, principles, milestones, non-goals, tech stack, and known tech debt \u2014 excellent for onboarding",
+        "No source code exists yet (src/ is empty), so inline documentation and API docs cannot be evaluated \u2014 this is a scaffolded project with only infrastructure/docs",
+        "No architecture diagrams, data lineage documentation, or data dictionary \u2014 important gaps for a data pipeline project"
       ],
       "issues": [
         {
-          "severity": "high",
-          "issue": "No README.md - the most critical documentation file is missing entirely",
-          "recommendation": "Create a README.md with project purpose, setup instructions, usage examples, and architecture overview"
-        },
-        {
-          "severity": "high",
-          "issue": "Vision.md is all TODOs - project purpose, principles, milestones, and tech stack are undefined",
-          "recommendation": "Fill in the vision.md with actual project details so developers and agents understand the project's goals"
-        },
-        {
-          "severity": "high",
-          "issue": "CONTRIBUTING.md has TODO placeholders for setup and dev commands - a new developer cannot get started",
-          "recommendation": "Complete the setup and dev commands sections in CONTRIBUTING.md"
+          "severity": "medium",
+          "issue": "No data pipeline documentation (data lineage, data dictionary, schema docs) for a project described as a data pipeline service",
+          "recommendation": "Add docs/data-dictionary.md and docs/pipeline-architecture.md describing input/output schemas, data sources, transformation stages, and downstream consumers"
         },
         {
           "severity": "medium",
-          "issue": "docs/ directory and docs/instructions.md referenced but do not exist",
-          "recommendation": "Create the docs/ directory and instructions.md file, or remove references to them"
-        },
-        {
-          "severity": "medium",
-          "issue": "No source code exists to have inline documentation - repo is purely scaffolding",
-          "recommendation": "Add actual application code with appropriate inline documentation"
+          "issue": "No architecture diagram or high-level design document beyond the project structure listing in README",
+          "recommendation": "Add an architecture overview in docs/ with a diagram showing pipeline stages, data flow, and integration points with MAP/DWH systems"
         },
         {
           "severity": "low",
-          "issue": "repo-map.md references paths (docs/architecture/, docs/decisions/, docs/ROADMAP.md) that don't exist",
-          "recommendation": "Update repo-map.md to reflect actual repository structure or create the referenced documentation"
+          "issue": "Significant duplication between CLAUDE.md, AGENTS.md, docs/instructions.md, and CONTRIBUTING.md \u2014 the same rules (branching, commits, security) appear in multiple places",
+          "recommendation": "Consolidate into a single source of truth and have other files reference it to reduce drift risk"
+        },
+        {
+          "severity": "low",
+          "issue": "CLAUDE.md contains duplicated foundry workflow sections (the same content appears twice)",
+          "recommendation": "Remove the duplicate foundry:start/foundry:end block from CLAUDE.md"
         }
       ],
       "inconclusive_aspects": [
-        "Cannot assess inline code documentation quality since no source code exists in the repository"
+        "Inline source code documentation quality cannot be evaluated as src/ is empty \u2014 project is in scaffolding phase",
+        "API documentation not applicable yet as no code has been written"
       ]
     },
     "dependencies": {
-      "score": 0,
+      "score": 4,
       "name": "Dependency Management",
       "confidence": "high",
       "findings": [
-        "No dependency manifest files found (no pyproject.toml, requirements.txt, package.json, go.mod, Cargo.toml, pom.xml, build.gradle, or any other dependency file)",
-        "No lock files found (no poetry.lock, package-lock.json, yarn.lock, Cargo.lock, go.sum, etc.)",
-        "No dependency update automation configured (no Renovate, Dependabot, or similar)",
-        "No vulnerability scanning tooling detected",
-        "Repository contains only 2 git-tracked files and appears to be in a very early scaffolding stage with no application code or dependencies yet"
+        "pyproject.toml exists with proper build-system and project metadata, but production dependencies list is empty (dependencies = [])",
+        "Dev dependencies are separated via [project.optional-dependencies] dev, which is good practice, but use loose version pins (>=) with no lock file",
+        "No lock file committed (no poetry.lock, uv.lock, Pipfile.lock, or pinned requirements.txt) \u2014 builds are not reproducible",
+        "No dependency update automation (no Renovate, Dependabot, or similar configured)",
+        "No vulnerability scanning in CI (no pip-audit, safety, snyk, or trivy)",
+        "Pre-commit hooks pin revisions (good practice for pre-commit), and CI uses python:3.11-slim base image (minor version pinned, not digest-pinned)"
       ],
       "issues": [
         {
           "severity": "high",
-          "issue": "No dependency management exists in the repository \u2014 no manifest, lock file, or any dependency declaration",
-          "recommendation": "Add an appropriate dependency manifest (e.g., pyproject.toml, package.json) once the project's language/framework is determined, with pinned versions and a committed lock file"
-        },
-        {
-          "severity": "medium",
-          "issue": "No dependency update automation (Renovate, Dependabot, etc.)",
-          "recommendation": "Configure automated dependency updates once dependencies are introduced"
-        },
-        {
-          "severity": "medium",
-          "issue": "No vulnerability scanning for dependencies",
-          "recommendation": "Add dependency vulnerability scanning (e.g., pip-audit, npm audit, snyk) to CI once dependencies exist"
-        }
-      ],
-      "inconclusive_aspects": [
-        "The project appears to be in a bootstrapping phase \u2014 dependency management may be planned but not yet implemented"
-      ]
-    },
-    "release_management": {
-      "score": 2,
-      "name": "Release & Change Management",
-      "confidence": "high",
-      "findings": [
-        "VERSION file exists at repo root set to 0.1.0 \u2014 basic versioning strategy present",
-        "CHANGELOG.md exists following Keep a Changelog format, but only has an [unreleased] section with no actual releases",
-        "One git tag found (develop-1.0.0) but no semver release tags on main/master branch",
-        "No CI/CD pipeline exists \u2014 no release automation, no publish steps, no tag-based triggers",
-        "CLAUDE.md documents `foundry release` as the intended release mechanism (AI-generated changelog, version bump, tag, push) but no evidence it has ever been executed",
-        "No rollback strategy, feature flags, or progressive delivery mechanisms found"
-      ],
-      "issues": [
-        {
-          "severity": "high",
-          "issue": "No CI/CD pipeline for release automation",
-          "recommendation": "Add a CI pipeline (GitHub Actions, Bitbucket Pipelines, etc.) with release triggers on tags or branches"
+          "issue": "No lock file committed \u2014 dependency resolution is non-reproducible across environments",
+          "recommendation": "Adopt a modern tool (uv, poetry, or pip-compile) and commit the generated lock file (uv.lock, poetry.lock, or requirements.txt from pip-compile)"
         },
         {
           "severity": "high",
-          "issue": "No actual releases have been made \u2014 CHANGELOG only has [unreleased] section and no semver tags on main",
-          "recommendation": "Execute the first release using `foundry release` or manual tagging to establish the release cadence"
+          "issue": "All dependency version specifiers use >= (floor only) with no upper bounds and no lock file, allowing arbitrary future versions",
+          "recommendation": "Pin exact versions in a lock file or use tighter constraints (e.g., ~= or == for production deps)"
         },
         {
           "severity": "medium",
-          "issue": "No rollback strategy or safe shipping mechanisms documented",
-          "recommendation": "Document a rollback procedure appropriate for the project type"
+          "issue": "Production dependencies list is empty \u2014 runtime deps are either missing or installed outside this manifest",
+          "recommendation": "Declare all runtime dependencies explicitly in [project] dependencies"
         },
         {
           "severity": "medium",
-          "issue": "The single tag (develop-1.0.0) doesn't follow standard semver tag conventions (v0.1.0)",
-          "recommendation": "Adopt consistent tag naming convention (e.g., v0.1.0) aligned with the VERSION file"
-        }
-      ],
-      "inconclusive_aspects": [
-        "Foundry CLI may provide release orchestration externally but no evidence it has been used in this repo"
-      ]
-    },
-    "git_practices": {
-      "score": 3,
-      "name": "Git & Collaboration Practices",
-      "confidence": "high",
-      "findings": [
-        "`.gitignore` exists and covers some basics: `.env`, `.DS_Store`, `.idea/`, `node_modules/`, `dist/`, `target/`, `*.class`, `*.py[cod]`, but is largely a generic Bitbucket template with notable gaps (no `.env.local`, `.vscode/`, `*.swp`, `__pycache__/`, `.venv/`, `*.pem`).",
-        "Only 2 commits in the repo ('Initial commit' and 'foundry file added') \u2014 neither follows the conventional commit format documented in CLAUDE.md (`<type>: <what changed>`).",
-        "No pre-commit hooks, commitlint, husky, lefthook, or any commit enforcement tooling found.",
-        "No CODEOWNERS file, no .gitattributes, no PR templates, and no branch protection tooling present in the repo.",
-        "CLAUDE.md documents good git practices (no force push, branch naming, commit format, PR workflow) but none are enforced via tooling and existing commits don't follow the conventions."
-      ],
-      "issues": [
-        {
-          "severity": "high",
-          "issue": ".gitignore is a generic template missing key patterns for secrets and environment files (`.env.local`, `.env.*`, `*.pem`, `*.key`)",
-          "recommendation": "Customize .gitignore for the actual project stack. Add `.env*` (broad pattern), `*.pem`, `*.key`, `.vscode/`, `*.swp`, and language-specific patterns relevant to the project."
-        },
-        {
-          "severity": "medium",
-          "issue": "No commit convention enforcement \u2014 existing commits don't follow the documented format",
-          "recommendation": "Add commitlint or a pre-commit hook to enforce the `<type>: <what changed>` format documented in CLAUDE.md."
-        },
-        {
-          "severity": "medium",
-          "issue": "No pre-commit hooks or git hooks of any kind configured",
-          "recommendation": "Add `.pre-commit-config.yaml` with hooks for linting, secret detection (e.g., detect-secrets, gitleaks), and commit message validation."
+          "issue": "No dependency vulnerability scanning configured",
+          "recommendation": "Add pip-audit or safety to CI pipeline and/or pre-commit hooks"
         },
         {
           "severity": "low",
-          "issue": "No .gitattributes for line ending normalization or LFS tracking",
-          "recommendation": "Add `.gitattributes` with at minimum `* text=auto` for consistent line endings across platforms."
+          "issue": "No automated dependency update tool (Renovate/Dependabot)",
+          "recommendation": "Configure Renovate or Dependabot to receive automated PRs for dependency updates"
+        },
+        {
+          "severity": "low",
+          "issue": "CI base image python:3.11-slim is not pinned to a specific digest",
+          "recommendation": "Pin to a specific image digest (e.g., python:3.11-slim@sha256:...) for fully reproducible CI builds"
         }
       ],
       "inconclusive_aspects": [
-        "PR templates may be configured in Bitbucket web UI \u2014 cannot verify from repo alone",
-        "Default reviewers / code ownership may be configured in Bitbucket UI settings",
-        "Branch permissions and merge checks may exist in Bitbucket project settings"
+        "Runtime/production dependencies may be managed externally (e.g., in a deployment manifest, Docker image, or infrastructure layer not in this repo) \u2014 the empty dependencies list is suspicious for a data pipeline"
+      ]
+    },
+    "release_management": {
+      "score": 4,
+      "name": "Release & Change Management",
+      "confidence": "high",
+      "findings": [
+        "VERSION file (0.1.0) and pyproject.toml version (0.1.0) are consistent, providing a basic versioning strategy",
+        "CHANGELOG.md exists and follows Keep a Changelog format with one release entry (0.1.0) \u2014 actively maintained so far",
+        "Well-documented rollback procedure in CONTRIBUTING.md using git revert workflow, appropriate for a batch data pipeline",
+        "No release automation in CI \u2014 bitbucket-pipelines.yml only runs lint and test, with no publish/deploy/tag steps",
+        "No git tags exist despite VERSION being at 0.1.0 \u2014 version is only tracked in files, not in git history",
+        "Foundry CLI has a `foundry release` command referenced in CLAUDE.md but no evidence of CI integration or actual usage"
+      ],
+      "issues": [
+        {
+          "severity": "high",
+          "issue": "No release automation in CI pipeline \u2014 no publish, deploy, or tag-creation steps",
+          "recommendation": "Add a release pipeline stage (e.g., triggered on master merge or tag push) that bumps the version, creates a git tag, and deploys/publishes the pipeline artifact"
+        },
+        {
+          "severity": "medium",
+          "issue": "No git tags despite having a VERSION file at 0.1.0",
+          "recommendation": "Create a v0.1.0 tag for the current release and establish a tagging convention (e.g., v{major}.{minor}.{patch}) as part of the release process"
+        },
+        {
+          "severity": "medium",
+          "issue": "No Makefile release target \u2014 release workflow is not codified as a repeatable command",
+          "recommendation": "Add a `make release` target that bumps VERSION, updates CHANGELOG, commits, tags, and pushes, or integrate `foundry release` into CI"
+        },
+        {
+          "severity": "low",
+          "issue": "VERSION file and pyproject.toml version are maintained separately with no sync mechanism",
+          "recommendation": "Use dynamic versioning (e.g., setuptools-scm or read VERSION file in pyproject.toml) to keep a single source of truth"
+        }
+      ],
+      "inconclusive_aspects": [
+        "Deployment mechanism for the data pipeline may be handled externally (e.g., Airflow scheduler, separate infra repo, or manual trigger) \u2014 no evidence in this repo"
+      ]
+    },
+    "git_practices": {
+      "score": 7,
+      "name": "Git & Collaboration Practices",
+      "confidence": "high",
+      "findings": [
+        "Comprehensive .gitignore: well-organized with sections for secrets (.env, *.pem, *.key), Python (__pycache__/, *.pyc, .venv/, dist/), IDEs, OS artifacts, linting caches, testing/coverage, and Foundry-specific paths.",
+        "Strong pre-commit setup: ruff linting+formatting, trailing-whitespace, check-yaml, check-added-large-files, check-merge-conflict, detect-private-key, gitlint for commit message enforcement, and gitleaks for secret scanning.",
+        "Good .gitattributes: line ending normalization (text=auto), language-specific diff drivers for .py and .md, and binary markers for image/archive formats.",
+        "Commit message convention defined via .gitlint (enforces `<type>: <description>` with 72-char limit), but the 3 existing commits do not follow this convention (e.g. 'fixes as per foundry list', 'foundry file added', 'Initial commit').",
+        "Bitbucket Pipelines CI runs lint and test in parallel on all branches, PRs, and default pipeline \u2014 solid CI gate.",
+        "No CODEOWNERS or PR template files found in the repo, though Bitbucket handles these via web UI settings."
+      ],
+      "issues": [
+        {
+          "severity": "medium",
+          "issue": "Existing commits do not follow the defined commit convention (<type>: <description>). All 3 commits violate the gitlint rules.",
+          "recommendation": "Ensure gitlint pre-commit hook is installed locally (`pre-commit install`) so future commits are validated. Consider amending or rebasing existing commits to follow the convention before merging to master."
+        },
+        {
+          "severity": "low",
+          "issue": "No branch protection evidence in the repository itself (Bitbucket manages this via web UI).",
+          "recommendation": "Verify that Bitbucket branch permissions enforce PR-based merges to master with required reviewers."
+        }
+      ],
+      "inconclusive_aspects": [
+        "PR templates: Bitbucket configures these via web UI, not repo files",
+        "CODEOWNERS / default reviewers: Bitbucket manages this via repository settings, not in-repo files",
+        "Branch protection rules: managed in Bitbucket web UI, cannot verify from repo alone"
       ]
     },
     "developer_experience": {
-      "score": 1,
+      "score": 8,
       "name": "Developer & Agent Experience",
       "confidence": "high",
       "findings": [
-        "No task runner (Makefile, package.json, pyproject.toml, etc.) exists \u2014 there are no build, test, lint, or format commands available.",
-        "No README or getting-started documentation exists. A new developer cannot discover how to set up or contribute to the project.",
-        "No version pinning files (.tool-versions, .nvmrc, .python-version, etc.) or editor configs (.editorconfig) are present.",
-        "No setup scripts, docker-compose, .env.example, or devcontainer configuration exists.",
-        "CLAUDE.md and AGENTS.md provide agent configuration with structured cast files in .foundry/casts/, but these serve AI agent workflow, not developer onboarding.",
-        "The repository contains essentially no source code \u2014 only scaffolding/config files (.gitignore, foundry metadata). There is nothing to build or run."
+        "Makefile provides lint, format, test, coverage, check, and clean targets \u2014 covers all standard dev tasks",
+        "One-command bootstrap script (scripts/setup.sh) handles venv creation, dependency install, pre-commit setup, and .env copy with clear output messages",
+        "README has a complete Setup section with step-by-step instructions plus Usage section documenting all Makefile targets",
+        "CONTRIBUTING.md provides detailed branching strategy, commit conventions, PR checklist, and rollback procedures",
+        ".python-version (3.11), .env.example, .pre-commit-config.yaml (ruff, gitleaks, gitlint) all present for reproducible environment",
+        "Strong agent configuration: CLAUDE.md, AGENTS.md, .claude/commands/, .foundry/casts/ provide comprehensive AI agent onboarding"
       ],
       "issues": [
         {
-          "severity": "high",
-          "issue": "No task runner or build system exists. There are no test, lint, format, or build commands.",
-          "recommendation": "Add a Makefile, package.json, or pyproject.toml with standard targets (test, lint, format, build) once source code is added."
+          "severity": "low",
+          "issue": "Makefile lacks a 'help' target listing available commands",
+          "recommendation": "Add a 'help' target that prints available make targets with descriptions (e.g., using grep on comments)"
         },
         {
-          "severity": "high",
-          "issue": "No README or getting-started documentation. A new developer cannot understand what this project is or how to contribute.",
-          "recommendation": "Create a README.md with project description, prerequisites, setup instructions, and a quick-start guide."
+          "severity": "low",
+          "issue": "No .editorconfig for cross-editor consistency",
+          "recommendation": "Add an .editorconfig file specifying indent style/size, charset, and end-of-line settings"
         },
         {
-          "severity": "high",
-          "issue": "No .env.example or environment setup documentation despite .env being in .gitignore.",
-          "recommendation": "Add a .env.example listing required environment variables with placeholder values."
-        },
-        {
-          "severity": "medium",
-          "issue": "No version pinning for any runtime or toolchain.",
-          "recommendation": "Add appropriate version pinning files (.tool-versions, .nvmrc, .python-version, etc.) once the tech stack is determined."
-        },
-        {
-          "severity": "medium",
-          "issue": "No setup or bootstrap script for one-command environment setup.",
-          "recommendation": "Add a scripts/setup.sh or equivalent bootstrap script once the project has dependencies to install."
+          "severity": "low",
+          "issue": "No lockfile for reproducible dependency installs (requirements.lock or similar)",
+          "recommendation": "Consider using pip-compile (pip-tools) or uv to generate a lockfile for deterministic installs"
         }
       ],
-      "inconclusive_aspects": [
-        "The project may be in a very early bootstrapping phase where source code has not yet been added \u2014 DX tooling would naturally follow once a tech stack is chosen."
-      ]
+      "inconclusive_aspects": []
     },
     "ai_readiness": {
-      "score": 4,
+      "score": 7,
       "name": "AI Agent Readiness",
       "confidence": "high",
       "findings": [
-        "CLAUDE.md is substantive (80+ lines) with detailed security rules, testing conventions, git/PR conventions, key paths, and foundry workflow commands \u2014 strong agent orientation",
-        "AGENTS.md provides a well-structured cast directory with 12 topic-specific guidance files (.foundry/casts/) and a clear task lifecycle workflow including orchestration and subagent patterns",
-        "No source code exists in the repository \u2014 only scaffolding, configuration, and documentation templates. An agent can orient itself but has nothing to build on, test, or verify",
-        "No build system, task runner, linter, formatter, or test framework exists \u2014 CLAUDE.md instructs 'run lint \u2192 test before submitting any PR' but neither command is available",
-        "No dependency manifest (package.json, pyproject.toml, etc.), no lock files, no .env.example, no README.md, and CONTRIBUTING.md has TODO placeholders for setup and dev commands",
-        "The tasks.json is self-aware: 30 backlog items correctly identify every gap (no source code, no CI, no tests, no lock files, etc.) \u2014 good for agent task pickup but confirms the repo is pre-implementation scaffolding"
+        "Excellent agent instructions: CLAUDE.md (80+ lines), AGENTS.md with cast directory, and docs/instructions.md provide comprehensive guidance on workflow, code conventions, security rules, git conventions, key paths, and quality checks. This is a strong agent-first setup.",
+        "Deterministic build/test/lint via Makefile: `make check` runs lint + test with clear pass/fail. Bitbucket Pipelines CI runs lint and test in parallel on every push and PR. No interactive prompts in build tooling.",
+        "Strong pre-commit hooks: ruff linting/formatting, trailing-whitespace, end-of-file-fixer, check-yaml, detect-private-key, gitleaks (secret scanning), gitlint (commit message linting). This is an excellent guardrail set for agents.",
+        "Well-organized scaffolding with .foundry/casts/ directory providing task-specific guidance (repo-map, code-style, testing, debugging, security, etc.), plus a one-command setup script (scripts/setup.sh) and .env.example.",
+        "No lock file present (no poetry.lock, requirements.txt, uv.lock, etc.). Dependencies are specified only in pyproject.toml without pinned versions, risking non-reproducible installs for agents.",
+        "No source code or tests exist yet (src/ and tests/ directories are empty). No type checking configured (no mypy in pyproject.toml or pre-commit). Cannot evaluate code navigability or type safety."
       ],
       "issues": [
         {
           "severity": "high",
-          "issue": "No source code exists \u2014 the repo is entirely scaffolding and documentation templates",
-          "recommendation": "Add application source code before agent readiness can be meaningfully evaluated; the foundry scaffolding is well-prepared for when code arrives"
-        },
-        {
-          "severity": "high",
-          "issue": "No build system, test framework, or linter is configured \u2014 agents cannot verify any changes",
-          "recommendation": "Once a language is chosen, add a Makefile or equivalent with test, lint, and format targets that produce deterministic exit codes"
-        },
-        {
-          "severity": "high",
-          "issue": "No dependency manifest or lock file \u2014 reproducible environments are impossible",
-          "recommendation": "Add the appropriate dependency manifest (pyproject.toml, package.json, etc.) and commit the lock file from the first dependency"
+          "issue": "No lock file for dependency pinning. pyproject.toml specifies loose version ranges; agent installs may resolve different versions causing non-reproducible failures.",
+          "recommendation": "Add a lock file using pip-compile (requirements.lock), poetry.lock, or uv.lock to pin exact dependency versions."
         },
         {
           "severity": "medium",
-          "issue": "CONTRIBUTING.md setup and dev commands sections are TODO placeholders",
-          "recommendation": "Fill in development environment setup instructions and common commands so agents know how to get started"
+          "issue": "No type checking configured. No mypy, pyright, or similar tool in pyproject.toml, pre-commit hooks, or CI pipeline.",
+          "recommendation": "Add mypy or pyright to pyproject.toml [dev] dependencies, configure in pyproject.toml [tool.mypy], add to pre-commit hooks and CI pipeline."
         },
         {
-          "severity": "medium",
-          "issue": "docs/instructions.md is referenced by CLAUDE.md but the docs/ directory does not exist",
-          "recommendation": "Create docs/instructions.md or remove the reference to avoid confusing agents that try to read it"
-        },
-        {
-          "severity": "medium",
-          "issue": "No pre-commit hooks configured despite detailed commit conventions",
-          "recommendation": "Add .pre-commit-config.yaml to enforce the documented conventions automatically"
+          "severity": "low",
+          "issue": "No source code or tests exist yet, so Makefile targets (make lint, make test) will fail on empty directories. An agent picking up its first task may be confused by initial failures.",
+          "recommendation": "Add a minimal src/__init__.py and tests/__init__.py or a placeholder test to ensure make check passes on a fresh clone."
         }
       ],
       "inconclusive_aspects": [
-        "The actual agent operability cannot be assessed until source code is added \u2014 the scaffolding quality suggests it could score 7-8 once code, tests, and build tooling exist"
+        "Code navigability and type annotation quality cannot be assessed since no source code exists yet",
+        "Test quality and coverage cannot be assessed since no tests exist yet"
       ]
     }
   },
@@ -460,36 +457,36 @@
     "critical": [],
     "high": [
       {
-        "action": "No tests exist in the repository",
-        "impact": "Once source code is added, establish a testing framework appropriate to the chosen language and add tests in the tests/ directory as outlined in the testing cast",
+        "action": "Zero test files exist in the repository",
+        "impact": "Create tests/ directory with test files as source code is developed. The infrastructure is ready \u2014 just needs actual tests.",
         "effort": "MEDIUM"
       },
       {
-        "action": "No CI pipeline configured to run tests automatically",
-        "impact": "Set up CI (e.g., Bitbucket Pipelines given the Bitbucket integration in foundry config) to run tests on every push/PR",
+        "action": "No source code exists \u2014 tooling configs are untested scaffolding with no proof they work in practice",
+        "impact": "Add initial source module and test to validate the entire lint/test/CI pipeline end-to-end",
         "effort": "MEDIUM"
       },
       {
-        "action": "No linter or formatter is configured for any language",
-        "impact": "Add a linter and formatter appropriate to the project's primary language once source code is added (e.g., ruff for Python, ESLint+Prettier for JS/TS)",
+        "action": "No deployment mechanism exists \u2014 no Dockerfile, no IaC, no deploy scripts, no DAG definitions, no job packaging for a data pipeline",
+        "impact": "Define how this pipeline runs in production (e.g., Airflow DAG, containerized Spark job, scheduled Lambda) and add the corresponding deployment artifacts",
         "effort": "MEDIUM"
       },
       {
-        "action": "No CI/CD pipeline or pre-commit hooks to enforce code quality",
-        "impact": "Set up a CI pipeline (e.g., Bitbucket Pipelines) and/or .pre-commit-config.yaml with lint, format, and type-check steps",
+        "action": "No source code in src/ yet \u2014 the project is purely scaffolding with no deployable artifact",
+        "impact": "Implement the data pipeline code and corresponding deployment configuration together",
         "effort": "MEDIUM"
       },
       {
-        "action": "No tests or testing framework present",
-        "impact": "Add a testing framework and test directory before writing application code",
+        "action": "No logging implementation exists \u2014 zero source code files in the repository",
+        "impact": "Implement the pipeline source code with structured logging (e.g., Python's logging module or structlog) following the standards in .foundry/casts/logging.md",
         "effort": "MEDIUM"
       }
     ]
   },
   "scoring_cost": {
-    "total_usd": 2.21,
-    "input_tokens": 1054105,
-    "output_tokens": 20426,
-    "total_tokens": 1074531
+    "total_usd": 2.3,
+    "input_tokens": 1178709,
+    "output_tokens": 26950,
+    "total_tokens": 1205659
   }
 }
