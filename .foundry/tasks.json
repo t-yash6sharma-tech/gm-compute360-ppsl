@@ -269,7 +269,7 @@
       "id": "23",
       "task": ".gitignore missing broader secret patterns (.env.*, *.pem, *.key) and common development artifacts (__pycache__/, .venv/, .vscode/, *.swp) -- Expand .gitignore to include .env.*, *.pem, *.key, __pycache__/, .venv/, .vscode/, *.swp and remove duplicate dist/ entry",
       "assignee": "",
-      "status": "backlog",
+      "status": "done",
       "priority": "medium",
       "source": "maturity-score",
       "ref": ".foundry/score/reports/2026-03-11T13-09-45/MATURITY_SCORECARD.json",
