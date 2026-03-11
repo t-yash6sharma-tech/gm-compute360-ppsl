@@ -1,0 +1,38 @@
+image: python:3.11-slim
+
+definitions:
+  steps:
+    - step: &lint
+        name: Lint
+        caches:
+          - pip
+        script:
+          - pip install -e ".[dev]"
+          - ruff check src/ tests/
+    - step: &test
+        name: Test
+        caches:
+          - pip
+        script:
+          - pip install -e ".[dev]"
+          - pytest tests/ -v --tb=short --junitxml=test-results/results.xml
+        artifacts:
+          - test-results/**
+
+pipelines:
+  default:
+    - parallel:
+        - step: *lint
+        - step: *test
+
+  pull-requests:
+    "**":
+      - parallel:
+          - step: *lint
+          - step: *test
+
+  branches:
+    master:
+      - parallel:
+          - step: *lint
+          - step: *test

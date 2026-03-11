@@ -6,12 +6,23 @@
 
 ## Language
 
-**Primary Language(s):** TODO
+**Primary Language(s):** Python 3.11
 
-**Framework/Runtime:** TODO
+**Framework/Runtime:** Plain Python — no web framework. This is a batch data pipeline service.
 
 **Language-Specific Guidelines:**
-Add language conventions, naming patterns, and style rules for this project's primary language(s).
+
+- Use `snake_case` for variables, functions, and module names.
+- Use `PascalCase` for class names.
+- Use `UPPER_SNAKE_CASE` for module-level constants.
+- All public functions and classes must have a docstring describing purpose, parameters, and return value.
+- Prefer explicit type annotations on all function signatures (`def process(data: list[dict]) -> pd.DataFrame:`).
+- Avoid wildcard imports (`from module import *`) — always import explicitly.
+- Maximum line length: 120 characters (enforced by `ruff`).
+- Import ordering: standard library → third-party → local (enforced by `ruff`'s `I` rules).
+- Do not use mutable default arguments (`def f(items=[])` is forbidden — use `None` and assign inside).
+- Use `pathlib.Path` instead of `os.path` for filesystem operations.
+- Use f-strings for string formatting; avoid `%`-style or `.format()` unless required for compatibility.
 
 ## Separation of Concerns
 

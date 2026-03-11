@@ -2,57 +2,55 @@
 
 ## purpose
 
-TODO -- one paragraph describing what this repo does and why it exists.
+`gm-compute360-ppsl` is a Python pipeline service that computes 360-degree Gross Merchandise (GM) metrics for merchants in Paytm's ecosystem. It aggregates transaction data, derives financial and performance signals, and produces structured output datasets consumed by downstream reporting, ML scoring, and analytics systems. It is owned by the DWH team and is part of the MAP (Merchant Analytics Platform) suite.
 
 ## principles
 
-TODO -- 3-5 guiding principles for how this project is built. examples:
-
-- correctness over speed -- we'd rather ship something reliable than something fast
-- api-first -- every feature is an api before it's a ui
-- observable by default -- if it runs, it emits metrics and logs
+- **correctness over speed** — metric outputs must be reproducible and auditable; we prefer slow and right over fast and wrong
+- **pipeline-first** — every computation is a discrete, testable pipeline stage, not a monolithic script
+- **observable by default** — all pipeline runs emit structured logs with execution metadata so failures are traceable without manual investigation
+- **idempotent by design** — re-running a pipeline for the same input date/window produces identical output; no side-effect accumulation
+- **explicit over implicit** — configuration, environment variables, and data contracts are declared explicitly; magic defaults are avoided
 
 ## milestones
 
-TODO -- ordered list of major goals. each milestone should be a concrete deliverable, not a vague aspiration.
-
 | # | milestone | status | description |
 |---|-----------|--------|-------------|
-| 1 | TODO | not started | TODO |
-| 2 | TODO | not started | TODO |
-| 3 | TODO | not started | TODO |
+| 1 | Foundry scaffolding | done | Repo initialised with foundry config, CI/CD, linting, and tooling |
+| 2 | Core pipeline | not started | Implement source ingestion, transformation, and GM metric computation |
+| 3 | Test coverage ≥ 80% | not started | Add unit and integration tests covering all pipeline stages |
+| 4 | First production run | not started | Deploy to staging, validate output schema, promote to production |
+| 5 | Downstream integration | not started | Connect output datasets to MAP reporting and ML scoring pipelines |
 
 ### tech debt
 
-identified during `foundry init`. these are structural improvements that don't add features but improve the codebase health. the setup agent populates this from repo analysis.
+Identified during `foundry init`. Structural improvements that don't add features but improve codebase health.
 
 | # | item | severity | description |
 |---|------|----------|-------------|
-| 1 | no README | critical | repo has no README.md -- there is no documentation explaining what the project is, how to set it up, or how to use it |
-| 2 | no source code | critical | repo contains only scaffolding files (gitignore, foundry config) but no application source code |
-| 3 | no package manifest | high | no package.json, pom.xml, build.gradle, requirements.txt, go.mod, or equivalent -- language and dependencies are undefined |
-| 4 | no CI/CD configuration | high | no pipeline configuration found (e.g. bitbucket-pipelines.yml, Jenkinsfile, .github/workflows) |
-| 5 | no tests | high | no test files or test framework configuration present |
-| 6 | no linting or formatting config | medium | no .eslintrc, .prettierrc, pylintrc, checkstyle, or similar code quality tooling configured |
-| 7 | VERSION file is placeholder | low | VERSION file contains only "TODO" -- should be set to an initial version (e.g. 0.1.0) |
+| 1 | no source code | critical | Repo contains only scaffolding; application code has not been written yet |
+| 2 | no tests | high | No test files or test framework usage present |
+| 3 | no CI test execution | high | CI pipeline exists but has no source to run against |
+| 4 | no linting targets | medium | Makefile lint target points to `src/` and `tests/` which are empty |
+| 5 | VERSION placeholder | low | VERSION = 0.1.0 but no tagged release exists yet |
 
 severity: `critical`, `high`, `medium`, `low`
 
 ## non-goals
 
-TODO -- things this project explicitly does NOT do. helps agents avoid scope creep.
-
-- example: "we do not build a custom auth system -- we use the company SSO"
-- example: "we do not support internet explorer"
+- This service does not build a custom authentication system — it relies on environment-level credentials and Paytm internal SSO where applicable.
+- This service does not serve a user-facing API or UI — it is a batch pipeline producing datasets.
+- This service does not own the source transaction data — it reads from upstream MAP/DWH data stores.
+- This service does not manage downstream consumption — reports, dashboards, and ML models are the responsibility of their respective owners.
 
 ## tech stack
 
-TODO -- filled by discover stage. languages, frameworks, key dependencies.
-
 | layer | technology |
 |-------|-----------|
-| language | TODO |
-| framework | TODO |
-| build tool | TODO |
-| test framework | TODO |
-| ci/cd | TODO |
+| language | Python 3.11 |
+| framework | — (plain Python pipeline; no web framework) |
+| build tool | setuptools + pip |
+| linter / formatter | ruff |
+| test framework | pytest + pytest-cov |
+| ci/cd | Bitbucket Pipelines |
+| version control | Bitbucket (`paytmteam/gm-compute360-ppsl`) |

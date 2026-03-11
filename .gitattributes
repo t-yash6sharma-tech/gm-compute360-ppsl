@@ -1,0 +1,18 @@
+* text=auto
+
+*.py text diff=python
+*.md text diff=markdown
+*.json text
+*.yml text
+*.yaml text
+*.toml text
+*.cfg text
+*.sh text eol=lf
+
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.gz binary
+*.zip binary
+*.tar binary

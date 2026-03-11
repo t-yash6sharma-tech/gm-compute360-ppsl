@@ -1,0 +1,11 @@
+[general]
+# Enforce: <type>: <description>
+# Types: feature, bug, tests, refactor, docs, perf
+ignore=body-is-missing
+
+[title-match-regex]
+# Must start with one of the allowed types followed by ": "
+regex=^(feature|bug|tests|refactor|docs|perf): .+
+
+[title-max-length]
+line-length=72

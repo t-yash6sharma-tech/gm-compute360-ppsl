@@ -360,6 +360,42 @@
       "branch": "",
       "depends_on": "",
       "category": ""
+    },
+    {
+      "id": "31",
+      "task": "No setup or bootstrap script for one-command environment setup. -- Add a scripts/setup.sh or equivalent bootstrap script once the project has dependencies to install.",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-11T16-37-20/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": "developer_experience"
+    },
+    {
+      "id": "32",
+      "task": "Rename existing non-standard tag (develop-1.0.0) to follow semver convention (v0.1.0) -- Retag the existing develop-1.0.0 tag to follow the v{major}.{minor}.{patch} convention aligned with the VERSION file",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-11T16-37-20/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": ""
+    },
+    {
+      "id": "33",
+      "task": "Add secret detection hooks (detect-secrets, gitleaks) to pre-commit configuration -- Add secret detection tools (e.g., detect-secrets or gitleaks) as pre-commit hooks alongside the linting and commit message hooks covered by task 24",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-11T16-37-20/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": ""
     }
   ],
   "archive": []

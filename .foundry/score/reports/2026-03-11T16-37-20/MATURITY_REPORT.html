@@ -1,0 +1,70 @@
+<h1>Repository Maturity Report</h1>
+<p><strong>Score</strong>: 17/120 (14.2%, F)
+<strong>Date</strong>: 2026-03-11
+<strong>Repository</strong>: gm-compute360-ppsl</p>
+<h2>Summary</h2>
+<p>This repository is in a pre-implementation scaffolding phase with no application source code — only foundry configuration, agent instructions, and documentation templates exist across just 2 commits. The strongest area is AI Agent Readiness (4/10) thanks to well-structured CLAUDE.md and AGENTS.md files, along with a basic security posture from .gitignore and documented security policies. The biggest gaps are the complete absence of source code, CI/CD pipelines, tests, build tooling, and dependency management — the repo scores 0 in five of twelve criteria. A 2-point penalty was applied for a hardcoded secrets finding.</p>
+<h2>Score Breakdown</h2>
+<p>| Criterion | Score | Confidence | Key Finding |
+|-----------|-------|------------|-------------|
+| Testing &amp; Quality Assurance | 0/10 | high | No tests, test framework, or CI pipeline exist |
+| Code Hygiene &amp; Maintainability | 1/10 | high | No linter, formatter, or quality enforcement tooling configured |
+| Security Posture | 3/10 | high | .env in .gitignore and security docs exist, but no scanning or CI |
+| CI/CD Pipeline | 0/10 | high | No CI/CD configuration of any kind |
+| Infrastructure &amp; Deployment | 0/10 | high | No Dockerfile, IaC, or deployment mechanism |
+| Observability &amp; Reliability | 0/10 | high | No logging, metrics, or error handling infrastructure |
+| Documentation &amp; Knowledge | 3/10 | high | No README.md; CONTRIBUTING.md and Vision.md have TODO placeholders |
+| Dependency Management | 0/10 | high | No dependency manifest or lock file |
+| Release &amp; Change Management | 2/10 | high | VERSION file and CHANGELOG.md exist but no actual releases made |
+| Git &amp; Collaboration Practices | 3/10 | high | .gitignore exists but is generic; no commit enforcement or hooks |
+| Developer &amp; Agent Experience | 1/10 | high | No task runner, README, or setup documentation |
+| AI Agent Readiness | 4/10 | high | Strong CLAUDE.md and AGENTS.md, but nothing to build or verify |</p>
+<h2>Top Issues</h2>
+<ul>
+<li><strong>No application source code exists</strong> — the repository is entirely scaffolding and documentation templates</li>
+<li><strong>No CI/CD pipeline</strong> — no automated quality checks, security scanning, or deployment automation</li>
+<li><strong>No tests or testing framework</strong> — no test infrastructure of any kind</li>
+<li><strong>No dependency manifest or lock file</strong> — reproducible environments are impossible</li>
+<li><strong>No README.md</strong> — the most critical documentation file is completely absent</li>
+<li><strong>No linter or formatter configured</strong> — no automated code quality enforcement</li>
+<li><strong>No build system or task runner</strong> — no test, lint, format, or build commands available</li>
+<li><strong>No infrastructure or deployment mechanism</strong> — no Dockerfile, IaC, or deployment config</li>
+<li><strong>.gitignore missing key patterns</strong> — credential file types (.pem, .key) and environment variants not excluded</li>
+<li><strong>Vision.md is all TODOs</strong> — project purpose, principles, milestones, and tech stack are undefined</li>
+</ul>
+<h2>Inconclusive Areas</h2>
+<ul>
+<li><strong>CI/CD &amp; Branch Protection</strong>: May be configured at the Bitbucket project/organization level rather than in-repo</li>
+<li><strong>Dependency Scanning</strong>: May be handled by an org-wide Snyk or similar tool</li>
+<li><strong>PR Templates &amp; Code Ownership</strong>: May be configured in Bitbucket web UI settings</li>
+<li><strong>Overall Maturity</strong>: 11 criteria flagged inconclusive aspects — the repo is in bootstrapping phase and many capabilities may be planned but not yet implemented. The AI Agent Readiness scaffolding suggests the repo could score significantly higher (estimated 7-8/10 for that criterion alone) once source code, tests, and build tooling are added.</li>
+</ul>
+<h2>Recommendations</h2>
+<h3>High Priority</h3>
+<ol>
+<li><strong>Add application source code and choose a tech stack</strong> — Everything else is blocked until source code exists. Define the language/framework, add a dependency manifest (pyproject.toml, package.json, etc.), and commit the lock file from the first dependency.</li>
+<li><strong>Set up a CI/CD pipeline</strong> — Add bitbucket-pipelines.yml with lint, test, security scanning, and deployment stages. Configure branch protection rules requiring CI checks to pass before merge.</li>
+<li><strong>Create a README.md and complete documentation</strong> — Add project description, prerequisites, setup instructions, and quick-start guide. Fill in the TODO placeholders in CONTRIBUTING.md and Vision.md.</li>
+</ol>
+<h3>Medium Priority</h3>
+<ol>
+<li><strong>Add a testing framework and test directory</strong> — Choose a test runner appropriate to the language and add the tests/ directory as outlined in the testing cast.</li>
+<li><strong>Configure linting and formatting</strong> — Add linter/formatter configs (e.g., ruff for Python, ESLint+Prettier for JS/TS) and enforce them via pre-commit hooks.</li>
+<li><strong>Expand .gitignore</strong> — Add <code>.env*</code> (broad pattern), <code>*.pem</code>, <code>*.key</code>, <code>.vscode/</code>, <code>__pycache__/</code>, <code>.venv/</code>, and language-specific patterns.</li>
+<li><strong>Add pre-commit hooks</strong> — Configure .pre-commit-config.yaml with secret detection (detect-secrets/gitleaks), commit message validation, and lint/format hooks.</li>
+<li><strong>Create .env.example</strong> — Document required environment variables with placeholder values since .env is gitignored.</li>
+</ol>
+<h3>Low Priority</h3>
+<ol>
+<li><strong>Add .gitattributes</strong> — Include <code>* text=auto</code> for consistent line endings across platforms.</li>
+<li><strong>Create docs/instructions.md</strong> — This file is referenced by CLAUDE.md but doesn't exist; create it or remove the reference.</li>
+<li><strong>Adopt consistent release tagging</strong> — Align git tags with the VERSION file using standard semver format (e.g., v0.1.0) instead of the current develop-1.0.0 tag.</li>
+</ol>
+<hr />
+<h2>Scoring Cost</h2>
+<p>| Metric | Value |
+|--------|-------|
+| Total cost | $2.21 |
+| Input tokens | 1,054,105 |
+| Output tokens | 20,426 |
+| Total tokens | 1,074,531 |</p>
