@@ -7,7 +7,9 @@ name = "gm-compute360-ppsl"
 version = "0.1.0"
 description = "GM Compute360 PPSL pipeline service"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "structlog>=24.1",
+]
 
 [project.optional-dependencies]
 dev = [
@@ -32,7 +34,7 @@ ignore = ["S101"]  # allow assert in tests
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-markers -v"
+addopts = "--strict-markers -v --cov=src --cov-fail-under=80"
 
 [tool.mypy]
 python_version = "3.11"
