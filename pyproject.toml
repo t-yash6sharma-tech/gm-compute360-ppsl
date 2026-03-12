@@ -9,6 +9,7 @@ description = "GM Compute360 PPSL pipeline service"
 requires-python = ">=3.11"
 dependencies = [
     "structlog>=24.1",
+    "datadog>=0.47,<1",
 ]
 
 [project.optional-dependencies]

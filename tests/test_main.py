@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import signal
+
 import pytest
 
-from gm_compute360.__main__ import main
+from gm_compute360.__main__ import _shutdown_handler, main
 
 
 class TestMain:
@@ -26,3 +28,15 @@ class TestMain:
         import os
 
         assert os.environ.get("DRY_RUN") == "true"
+
+    def test_signal_handlers_registered(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("PIPELINE_START_DATE", "2026-03-01")
+        monkeypatch.setenv("PIPELINE_END_DATE", "2026-03-01")
+        main(["--dry-run"])
+        assert signal.getsignal(signal.SIGTERM) is _shutdown_handler
+        assert signal.getsignal(signal.SIGINT) is _shutdown_handler
+
+    def test_shutdown_handler_exits(self) -> None:
+        with pytest.raises(SystemExit) as exc_info:
+            _shutdown_handler(signal.SIGTERM, None)
+        assert exc_info.value.code == 128 + signal.SIGTERM

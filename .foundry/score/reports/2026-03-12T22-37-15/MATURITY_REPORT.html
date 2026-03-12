@@ -1,0 +1,73 @@
+<h1>Repository Maturity Report</h1>
+<p><strong>Score</strong>: 98/120 (81.7%, B)
+<strong>Date</strong>: 2026-03-12
+<strong>Repository</strong>: gm-compute360-ppsl</p>
+<h2>Summary</h2>
+<p>This repository demonstrates mature engineering practices across most dimensions, earning a solid B grade. Key strengths include excellent documentation, developer experience, AI agent readiness, and a comprehensive CI/CD pipeline with parallel quality gates. The biggest gaps are in infrastructure and deployment — the pipeline builds artifacts but lacks automated delivery — and observability, where metrics collection exists but lacks a real export backend.</p>
+<h2>Score Breakdown</h2>
+<p>| Criterion | Score | Confidence | Key Finding |
+|-----------|-------|------------|-------------|
+| Code Hygiene &amp; Maintainability | 9/10 | high | Comprehensive ruff + mypy strict + pre-commit hooks + security scanning at all levels |
+| CI/CD Pipeline | 9/10 | high | 5 parallel CI steps (lint, typecheck, test, security, commitlint) on every push and PR |
+| Documentation &amp; Knowledge | 9/10 | high | Excellent README, architecture docs, data dictionary, contributing guide, and agent docs |
+| Developer &amp; Agent Experience | 9/10 | high | One-command setup, comprehensive Makefile, strong pre-commit guardrails |
+| AI Agent Readiness | 9/10 | high | Detailed CLAUDE.md + AGENTS.md + cast system with deterministic CLI targets |
+| Testing &amp; Quality Assurance | 8/10 | high | 1:1 test-to-source ratio, 80% coverage floor, pytest with good edge case coverage |
+| Security Posture | 8/10 | high | AWS Secrets Manager integration, gitleaks + bandit + pip-audit in CI and pre-commit |
+| Dependency Management | 8/10 | high | uv.lock committed, Renovate with automerge, pip-audit in CI |
+| Git &amp; Collaboration Practices | 8/10 | high | Strong .gitignore, pre-commit hooks, gitlint — but recent commits violate conventions |
+| Infrastructure &amp; Deployment | 7/10 | high | Good Dockerfile but no deployment step in CI; missing lock file consistency |
+| Observability &amp; Reliability | 7/10 | high | Structured JSON logging and metrics collection, but no real metrics backend or graceful shutdown |
+| Release &amp; Change Management | 7/10 | high | VERSION file + CHANGELOG + tag-triggered builds, but no publish/deploy step |</p>
+<p><strong>Penalties applied</strong>: -2 points (1 hardcoded secret detected)</p>
+<h2>Top Issues</h2>
+<ul>
+<li><strong>No deployment/delivery step in CI</strong> — artifacts are built but never pushed to a registry or deployed (infrastructure, release_management)</li>
+<li><strong>MetricsCollector only flushes to logs</strong> — no StatsD/Datadog/Prometheus export despite docstring references (observability)</li>
+<li><strong>No graceful shutdown handling</strong> — missing SIGTERM/SIGINT handlers could lose in-flight metrics or leave partial writes (observability)</li>
+<li><strong>Tag-triggered release pipeline has no publish step</strong> — no PyPI upload, Docker push, or deployment (release_management)</li>
+<li><strong>Recent commits violate gitlint convention</strong> — 5 consecutive "update the foundry fix" messages bypass the <code>&lt;type&gt;: &lt;desc&gt;</code> format (git_practices)</li>
+<li><strong>Dockerfile pip install ordering issue</strong> — <code>pip install .</code> runs before src/ is copied, potentially producing incomplete installs (infrastructure)</li>
+<li><strong>Bandit uses <code>|| true</code> in CI</strong> — SAST failures silently pass in the JSON output run (cicd)</li>
+<li><strong>No integration or end-to-end tests</strong> — all tests are unit-level with mocked externals (testing)</li>
+<li><strong>Competing lock strategies</strong> — Makefile uses pip-compile but project has uv.lock (dependencies)</li>
+<li><strong>Hardcoded secret detected</strong> — 1 instance found, contributing to a -2 point penalty</li>
+</ul>
+<h2>Inconclusive Areas</h2>
+<ul>
+<li><strong>Container image vulnerability scanning</strong> (e.g., Trivy) may be handled at the registry or deployment platform level</li>
+<li><strong>IaC/orchestration</strong> (Kubernetes, Terraform) may live in a dedicated infrastructure repository</li>
+<li><strong>Branch protection rules</strong> (required reviews, status checks) are configured in Bitbucket UI and cannot be verified from repo alone</li>
+<li><strong>External monitoring/alerting</strong> (Datadog dashboards, PagerDuty, Grafana) likely lives outside this repo</li>
+<li><strong>Log aggregation setup</strong> (CloudWatch, ELK) is presumably configured in deployment infrastructure</li>
+<li><strong>Deployment pipeline</strong> may be handled by a separate infrastructure repo or deployment platform</li>
+</ul>
+<h2>Recommendations</h2>
+<h3>High Priority</h3>
+<ol>
+<li><strong>Add deployment steps to CI</strong> — Implement Docker build+push to ECR on master/tag pipelines and add a deployment trigger (ArgoCD, ECS deploy) to close the delivery gap across infrastructure and release management.</li>
+<li><strong>Implement a real metrics backend</strong> — Replace the log-only MetricsCollector flush with a configurable exporter (DatadogStatsd, Prometheus pushgateway) so pipeline metrics are queryable and alertable.</li>
+<li><strong>Add graceful shutdown handling</strong> — Register SIGTERM/SIGINT handlers in <code>__main__.py</code> to flush metrics and complete in-flight writes, preventing data loss on termination.</li>
+</ol>
+<h3>Medium Priority</h3>
+<ol>
+<li><strong>Fix Dockerfile build order</strong> — Copy pyproject.toml first for dependency installation, then copy src/ in the production stage to ensure complete installs and better layer caching.</li>
+<li><strong>Enforce commit message conventions</strong> — Ensure gitlint pre-commit hooks are active for all contributors; squash non-conforming commits before merging to master.</li>
+<li><strong>Consolidate lock file strategy</strong> — Update the Makefile <code>lock</code> target to use <code>uv lock</code> instead of pip-compile to eliminate the competing lock mechanisms.</li>
+<li><strong>Add a publish step to tag-triggered releases</strong> — Wire up twine upload for PyPI or Docker push so the release pipeline delivers artifacts, not just builds them.</li>
+<li><strong>Remove <code>|| true</code> from bandit CI step</strong> — Consolidate into a single bandit invocation that both produces the JSON artifact and gates on failures.</li>
+</ol>
+<h3>Low Priority</h3>
+<ol>
+<li><strong>Add integration tests</strong> — Exercise the full <code>pipeline.run()</code> path with sample data files to catch data format issues that unit tests with mocks will miss.</li>
+<li><strong>Install from lock file in CI</strong> — Use <code>uv sync</code> instead of <code>pip install -e ".[dev]"</code> to ensure CI builds match the locked dependency set.</li>
+<li><strong>Add ADRs and operational runbooks</strong> — Create <code>docs/adr/</code> for key technical decisions and <code>docs/runbook.md</code> for production incident procedures.</li>
+</ol>
+<hr />
+<h2>Scoring Cost</h2>
+<p>| Metric | Value |
+|--------|-------|
+| Total cost | $2.96 |
+| Input tokens | 1,591,460 |
+| Output tokens | 30,571 |
+| Total tokens | 1,622,031 |</p>

@@ -56,6 +56,29 @@ class TestMetricsCollector:
             m.flush()
         assert any("Metrics flush" in r.getMessage() for r in caplog.records)
 
+    def test_from_env_defaults_to_log_backend(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.delenv("STATSD_HOST", raising=False)
+        m = MetricsCollector.from_env(prefix="test")
+        from gm_compute360.observability.metrics import LogBackend
+
+        assert isinstance(m.backend, LogBackend)
+
+    def test_from_env_statsd_backend(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        monkeypatch.setenv("STATSD_HOST", "localhost")
+        monkeypatch.setenv("STATSD_PORT", "9125")
+        m = MetricsCollector.from_env(prefix="test")
+        from gm_compute360.observability.metrics import StatsdBackend
+
+        assert isinstance(m.backend, StatsdBackend)
+        m.close()
+
+    def test_close_flushes_and_releases(self, caplog: pytest.LogCaptureFixture) -> None:
+        m = MetricsCollector(prefix="test")
+        m.increment("x", 1)
+        with caplog.at_level(logging.INFO):
+            m.close()
+        assert any("Metrics flush" in r.getMessage() for r in caplog.records)
+
 
 class TestErrorReporter:
     def test_capture_logs_error(self, caplog: pytest.LogCaptureFixture) -> None:

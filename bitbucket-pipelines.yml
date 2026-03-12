@@ -117,6 +117,27 @@ pipelines:
           - step: *test
           - step: *security-scan
       - step: *build
+      - step:
+          name: Docker Build & Push
+          services:
+            - docker
+          caches:
+            - docker
+          script:
+            - export IMAGE_TAG="${BITBUCKET_COMMIT:0:7}"
+            - export FULL_IMAGE="${ECR_REGISTRY}/gm-compute360:${IMAGE_TAG}"
+            - pipe: atlassian/aws-ecr-push-image:2.4.0
+              variables:
+                AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID}"
+                AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY}"
+                AWS_DEFAULT_REGION: "${AWS_DEFAULT_REGION}"
+                IMAGE_NAME: "gm-compute360"
+                TAGS: "${IMAGE_TAG} latest"
+          after-script:
+            - pipe: atlassian/slack-notify:2.1.0
+              variables:
+                WEBHOOK_URL: "${SLACK_WEBHOOK_URL}"
+                MESSAGE: ":red_circle: *Docker push failed* for `${BITBUCKET_REPO_SLUG}` on `${BITBUCKET_BRANCH}` (build #${BITBUCKET_BUILD_NUMBER})"
 
   tags:
     "v*":
@@ -134,3 +155,30 @@ pipelines:
             - echo "Built release artifacts for tag $BITBUCKET_TAG"
           artifacts:
             - dist/**
+      - step:
+          name: Publish to PyPI
+          caches:
+            - pip-dev
+          script:
+            - pip install twine
+            - twine upload --non-interactive dist/*
+          after-script:
+            - pipe: atlassian/slack-notify:2.1.0
+              variables:
+                WEBHOOK_URL: "${SLACK_WEBHOOK_URL}"
+                MESSAGE: ":red_circle: *Publish failed* for `${BITBUCKET_REPO_SLUG}` tag `${BITBUCKET_TAG}` (build #${BITBUCKET_BUILD_NUMBER})"
+      - step:
+          name: Docker Build & Push (Release)
+          services:
+            - docker
+          caches:
+            - docker
+          script:
+            - export IMAGE_TAG="${BITBUCKET_TAG}"
+            - pipe: atlassian/aws-ecr-push-image:2.4.0
+              variables:
+                AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID}"
+                AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY}"
+                AWS_DEFAULT_REGION: "${AWS_DEFAULT_REGION}"
+                IMAGE_NAME: "gm-compute360"
+                TAGS: "${IMAGE_TAG} latest"

@@ -59,7 +59,7 @@ class Pipeline:
 
     def __init__(self, config: PipelineConfig) -> None:
         self.config = config
-        self.metrics = MetricsCollector(prefix="gm_compute360.pipeline")
+        self.metrics = MetricsCollector.from_env(prefix="gm_compute360.pipeline")
 
     def run(self) -> list[MerchantMetric]:
         """Execute the full pipeline and return computed metrics."""
