@@ -1,28 +1,39 @@
-.PHONY: lint format test check clean typecheck release lock
+.PHONY: help lint format test check clean typecheck release lock audit docker
 
-lint:
+help: ## Show this help message
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-15s\033[0m %s\n", $$1, $$2}'
+
+lint: ## Run linting and format checks
 	ruff check src/ tests/
+	ruff format --check src/ tests/
 
-format:
+format: ## Auto-format and auto-fix code
 	ruff format src/ tests/
 	ruff check --fix src/ tests/
 
-test:
+test: ## Run test suite
 	pytest tests/ -v --tb=short
 
-coverage:
-	pytest tests/ --cov=src --cov-report=term-missing --cov-report=html
+coverage: ## Run tests with coverage report
+	pytest tests/ --cov=src --cov-report=term-missing --cov-report=html --cov-fail-under=80
 
-check: lint test
+check: lint typecheck test ## Run all checks (lint + typecheck + test)
 
-typecheck:
+typecheck: ## Run mypy type checking
 	mypy src/
 
-lock:
+audit: ## Run dependency vulnerability scan and SAST
+	pip-audit
+	bandit -r src/
+
+lock: ## Generate dependency lock files
 	pip-compile --strip-extras --output-file=requirements.lock pyproject.toml
 	pip-compile --strip-extras --extra=dev --output-file=requirements-dev.lock pyproject.toml
 
-clean:
+docker: ## Build Docker image
+	docker build -t gm-compute360:latest .
+
+clean: ## Remove build artifacts and caches
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
 	find . -type d -name .pytest_cache -exec rm -rf {} + 2>/dev/null || true
 	find . -type d -name "*.egg-info" -exec rm -rf {} + 2>/dev/null || true

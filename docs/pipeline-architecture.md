@@ -23,23 +23,30 @@
 Reads raw input data from upstream DWH tables or MAP data stores for the configured execution date window.
 
 - Input: configurable date range via environment variables (`PIPELINE_START_DATE`, `PIPELINE_END_DATE`)
-- Sources: defined in `src/` once implemented
+- Sources: `Pipeline.ingest()` in `src/gm_compute360/pipeline.py`
 - Validation: schema checks on raw input; pipeline fails fast if expected columns are missing
 
 ### 2. Transform
-Applies business logic to raw data — cleans nulls, normalises merchant IDs, maps product codes, and derives intermediate signals.
+Applies business logic to raw data — cleans nulls, normalises merchant IDs, maps product codes to uppercase, and derives intermediate signals.
 
 - Each transformation is a pure function with no side effects
 - Transformations are individually testable
+- Malformed records are skipped with a structured warning log
+- Implementation: `Pipeline.transform()` in `src/gm_compute360/pipeline.py`
 
 ### 3. Aggregate
 Computes GM metrics across merchant/product/date dimensions. Aggregations are idempotent — running the same date window twice produces identical output.
 
+- Groups by `(merchant_id, txn_date, product_code)`
+- Computes: `txn_count`, `txn_success_count`, `txn_failure_count`, `gmv`, `nmv`, `success_rate`
+- Implementation: `Pipeline.aggregate()` in `src/gm_compute360/pipeline.py`
+
 ### 4. Validate
 Applies output quality checks before writing:
-- Row count vs. previous run threshold
-- Null rate checks on critical metric columns
-- Schema conformance against expected output schema
+- Negative transaction count check
+- Success rate range validation (0 to 1)
+- NMV must not exceed GMV
+- Implementation: `Pipeline.validate()` in `src/gm_compute360/pipeline.py`
 
 ### 5. Write Output
 Writes validated output datasets to the configured output path.
@@ -47,31 +54,70 @@ Writes validated output datasets to the configured output path.
 - Output format: defined in `docs/data-dictionary.md`
 - Partitioning: by execution date
 - Idempotent: overwrites the partition for the execution date
+- Implementation: `Pipeline.write()` in `src/gm_compute360/pipeline.py`
+
+## Error Handling
+
+- All pipeline stages use structured JSON logging via `gm_compute360.observability.logging`
+- Transient failures can be retried using `gm_compute360.observability.retry.with_retry`
+- Errors are captured by `gm_compute360.observability.errors.ErrorReporter` with optional Sentry integration
+- Failures at any stage log a structured error and exit non-zero
+- The CI/CD pipeline and scheduler interpret a non-zero exit as a failed run
+- CI failures trigger Slack notifications via the `atlassian/slack-notify` pipe (configure `SLACK_WEBHOOK_URL` in Bitbucket repository variables)
 
 ## Execution
 
 The pipeline is triggered as a scheduled batch job. Configuration is supplied via environment variables (see `.env.example`).
 
 ```bash
-# Local dry-run (once source code exists)
-python -m gm_compute360 --date 2026-03-01 --dry-run
+# Local dry-run
+python -m gm_compute360 --dry-run
+
+# Production
+PIPELINE_START_DATE=2026-03-01 PIPELINE_END_DATE=2026-03-01 python -m gm_compute360
 ```
-
-## Error Handling
-
-> To be implemented. See foundry task #11.
-
-- Failures at any stage log a structured error and exit non-zero.
-- The CI/CD pipeline and scheduler interpret a non-zero exit as a failed run.
-- Retry and alerting strategy to be documented once implemented (see foundry tasks #11, #38).
 
 ## Configuration
 
-All configuration is supplied via environment variables. See `.env.example` for the full list. Never hardcode values — read from `os.environ` at startup and fail early if required variables are missing.
+All configuration is supplied via environment variables. See `.env.example` for the full list. The `PipelineConfig` class in `src/gm_compute360/config.py` loads and validates all settings at startup, failing fast with a clear error if required variables are missing.
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `PIPELINE_START_DATE` | Yes | — | Start of date range (YYYY-MM-DD) |
+| `PIPELINE_END_DATE` | Yes | — | End of date range (YYYY-MM-DD) |
+| `APP_ENV` | No | `development` | Environment name |
+| `LOG_LEVEL` | No | `INFO` | Logging level |
+| `OUTPUT_PATH` | No | `output/` | Output destination path |
+| `DRY_RUN` | No | `false` | Skip write stage when true |
+| `SENTRY_DSN` | No | — | Sentry DSN for error reporting |
 
 ## Data Flow Diagram (detailed)
 
-> To be filled in once source code is implemented. Each stage's input/output schema will be documented here alongside the code.
+```
+ ┌───────────────┐     ┌──────────────────┐     ┌──────────────────┐
+ │  Raw Records  │────▶│    Transform     │────▶│   Transaction    │
+ │  (list[dict]) │     │  clean/normalise │     │   (typed objs)   │
+ └───────────────┘     └──────────────────┘     └────────┬─────────┘
+                                                         │
+                                                         ▼
+                       ┌──────────────────┐     ┌──────────────────┐
+                       │    Validate      │◀────│   Aggregate      │
+                       │  quality checks  │     │  group & compute │
+                       └────────┬─────────┘     └──────────────────┘
+                                │
+                                ▼
+                       ┌──────────────────┐
+                       │     Write        │
+                       │  output to path  │
+                       └──────────────────┘
+```
+
+## Observability
+
+- **Structured logging**: JSON-formatted via `gm_compute360.observability.logging.JsonFormatter`
+- **Metrics**: counters/gauges/timers via `gm_compute360.observability.metrics.MetricsCollector`
+- **Error reporting**: centralised via `gm_compute360.observability.errors.ErrorReporter`
+- **Retry**: exponential backoff via `gm_compute360.observability.retry.with_retry`
 
 ## Related Documents
 

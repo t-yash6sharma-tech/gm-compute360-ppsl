@@ -6,12 +6,21 @@ definitions:
 
   steps:
     - step: &lint
-        name: Lint
+        name: Lint & Format Check
         caches:
           - pip-dev
         script:
           - pip install -e ".[dev]"
           - ruff check src/ tests/
+          - ruff format --check src/ tests/
+
+    - step: &typecheck
+        name: Type Check
+        caches:
+          - pip-dev
+        script:
+          - pip install -e ".[dev]"
+          - mypy src/
 
     - step: &test
         name: Test
@@ -19,13 +28,18 @@ definitions:
           - pip-dev
         script:
           - pip install -e ".[dev]"
-          - pytest tests/ -v --tb=short --junitxml=test-results/results.xml
+          - pytest tests/ -v --tb=short --junitxml=test-results/results.xml --cov=src --cov-report=term-missing --cov-fail-under=80
           - |
             TEST_COUNT=$(pytest tests/ --collect-only -q 2>/dev/null | tail -1 | grep -oP '^\d+' || echo "0")
             if [ "$TEST_COUNT" -eq 0 ]; then
               echo "ERROR: No tests were collected. Add tests before merging."
               exit 1
             fi
+        after-script:
+          - pipe: atlassian/slack-notify:2.1.0
+            variables:
+              WEBHOOK_URL: "${SLACK_WEBHOOK_URL}"
+              MESSAGE: ":red_circle: *Test failed* for `${BITBUCKET_REPO_SLUG}` on `${BITBUCKET_BRANCH}` (build #${BITBUCKET_BUILD_NUMBER})"
         artifacts:
           - test-results/**
 
@@ -41,6 +55,26 @@ definitions:
             curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.18.2/gitleaks_8.18.2_linux_x64.tar.gz \
               | tar -xz -C /usr/local/bin gitleaks
           - gitleaks detect --source . --verbose --no-git
+          - pip-audit
+          - bandit -r src/ -f json -o bandit-report.json || true
+          - bandit -r src/
+        artifacts:
+          - bandit-report.json
+
+    - step: &commitlint
+        name: Commit Message Lint
+        caches:
+          - pip-dev
+        script:
+          - pip install gitlint
+          - |
+            if [ -n "$BITBUCKET_PR_DESTINATION_BRANCH" ]; then
+              apt-get update && apt-get install -y git
+              git fetch origin "$BITBUCKET_PR_DESTINATION_BRANCH"
+              gitlint --commits "origin/${BITBUCKET_PR_DESTINATION_BRANCH}..HEAD"
+            else
+              gitlint
+            fi
 
     - step: &build
         name: Build
@@ -49,6 +83,11 @@ definitions:
         script:
           - pip install build
           - python -m build
+        after-script:
+          - pipe: atlassian/slack-notify:2.1.0
+            variables:
+              WEBHOOK_URL: "${SLACK_WEBHOOK_URL}"
+              MESSAGE: ":red_circle: *Build failed* for `${BITBUCKET_REPO_SLUG}` on `${BITBUCKET_BRANCH}` (build #${BITBUCKET_BUILD_NUMBER})"
         artifacts:
           - dist/**
 
@@ -56,20 +95,25 @@ pipelines:
   default:
     - parallel:
         - step: *lint
+        - step: *typecheck
         - step: *test
         - step: *security-scan
+        - step: *commitlint
 
   pull-requests:
     "**":
       - parallel:
           - step: *lint
+          - step: *typecheck
           - step: *test
           - step: *security-scan
+          - step: *commitlint
 
   branches:
     master:
       - parallel:
           - step: *lint
+          - step: *typecheck
           - step: *test
           - step: *security-scan
       - step: *build
@@ -78,6 +122,7 @@ pipelines:
     "v*":
       - parallel:
           - step: *lint
+          - step: *typecheck
           - step: *test
       - step:
           name: Release Build

@@ -14,63 +14,79 @@ The service aggregates and computes GM-related metrics — such as transaction v
 ## Setup
 
 ```bash
-# 1. Clone the repo
+# Quick setup (recommended)
+bash scripts/setup.sh
+
+# Or manually:
 git clone git@bitbucket.org:paytmteam/gm-compute360-ppsl.git
 cd gm-compute360-ppsl
-
-# 2. Create and activate a virtual environment
 python3.11 -m venv .venv
 source .venv/bin/activate
-
-# 3. Install the package with dev dependencies
 pip install -e ".[dev]"
-
-# 4. Copy the example env file and fill in your values
 cp .env.example .env
 ```
 
 ## Usage
 
 ```bash
-# Lint the codebase
-make lint
+make help          # Show all available commands
+make lint          # Lint and format check
+make format        # Auto-format code
+make test          # Run test suite
+make typecheck     # Run mypy type checking
+make check         # Run all checks (lint + typecheck + test)
+make coverage      # Run tests with coverage report
+make audit         # Run dependency vulnerability + SAST scan
+make lock          # Generate dependency lock files
+make docker        # Build Docker image
+make clean         # Remove build artifacts
+```
 
-# Run tests
-make test
+### Running the Pipeline
 
-# Run lint + tests together
-make check
+```bash
+# Dry-run (no output written)
+python -m gm_compute360 --dry-run
 
-# Run tests with coverage report
-make coverage
-
-# Auto-format code
-make format
+# Full run
+PIPELINE_START_DATE=2026-03-01 PIPELINE_END_DATE=2026-03-01 python -m gm_compute360
 ```
 
 ## Project Structure
 
 ```
 gm-compute360-ppsl/
-├── src/                  # Application source code
-├── tests/                # Test suite (mirrors src/ structure)
-├── docs/                 # Project documentation
-│   └── instructions.md   # Coding agent instructions
-├── .foundry/             # Foundry task tracking and config
-│   ├── tasks.json
-│   ├── vision.md
-│   └── casts/            # Behaviour guidelines for AI agents
-├── pyproject.toml        # Python project manifest and tool config
-├── Makefile              # Common developer commands
+├── src/gm_compute360/       # Application source code
+│   ├── __main__.py          # CLI entry point
+│   ├── config.py            # Environment-based configuration
+│   ├── pipeline.py          # Core 5-stage pipeline runner
+│   └── observability/       # Logging, metrics, errors, retry
+├── tests/                   # Test suite
+│   ├── test_config.py
+│   ├── test_pipeline.py
+│   ├── test_main.py
+│   └── test_observability.py
+├── docs/                    # Project documentation
+│   ├── pipeline-architecture.md
+│   ├── data-dictionary.md
+│   └── instructions.md
+├── .foundry/                # Foundry task tracking and config
+├── Dockerfile               # Container image definition
+├── pyproject.toml           # Python project manifest and tool config
+├── Makefile                 # Common developer commands (run `make help`)
 ├── bitbucket-pipelines.yml  # CI/CD pipeline definition
-├── CONTRIBUTING.md       # Development workflow guide
-├── CHANGELOG.md          # Version history
-└── SECURITY.md           # Security policy
+├── CONTRIBUTING.md          # Development workflow guide
+├── CHANGELOG.md             # Version history
+└── SECURITY.md              # Security policy
 ```
 
 ## CI/CD
 
-The pipeline runs on every push and pull request via Bitbucket Pipelines (`bitbucket-pipelines.yml`). It executes lint and test steps in parallel using Python 3.11.
+The pipeline runs on every push and pull request via Bitbucket Pipelines (`bitbucket-pipelines.yml`). It runs the following checks in parallel:
+- **Lint & Format Check** — ruff check + ruff format --check
+- **Type Check** — mypy strict mode
+- **Test** — pytest with 80% coverage threshold
+- **Security Scan** — gitleaks secret detection, pip-audit vulnerability scan, bandit SAST
 
 ## Contributing
 

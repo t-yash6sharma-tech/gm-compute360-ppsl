@@ -2,9 +2,6 @@
 
 This document describes the input and output data schemas for the `gm-compute360-ppsl` pipeline.
 
-> **Status:** Placeholder — schemas will be filled in as source code is implemented.
-> Column definitions, types, and business rules should be updated alongside each pipeline stage.
-
 ---
 
 ## Input Datasets
@@ -80,7 +77,7 @@ Transaction Data  ──┐
 Merchant Master   ──┘
 ```
 
-Full lineage diagram to be updated as pipeline stages are implemented. See [pipeline-architecture.md](pipeline-architecture.md) for the stage descriptions.
+See [pipeline-architecture.md](pipeline-architecture.md) for detailed stage descriptions.
 
 ---
 
