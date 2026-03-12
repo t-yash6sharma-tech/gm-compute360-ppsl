@@ -1,0 +1,75 @@
+<h1>Repository Maturity Report</h1>
+<p><strong>Score</strong>: 62/120 (51.7%, D)
+<strong>Date</strong>: 2026-03-12
+<strong>Repository</strong>: gm-compute360-ppsl</p>
+<h2>Summary</h2>
+<p>This repository is a well-scaffolded greenfield Python data pipeline project with strong documentation and developer experience tooling, but no application source code or tests yet exist. The project earns high marks for AI agent readiness, documentation, and developer onboarding, while scoring poorly on testing, observability, and infrastructure due to the early-stage nature of the codebase. The most critical gap is the absence of any runtime code under <code>src/</code>, which makes much of the configured tooling (linting, testing, type checking) theoretical rather than validated.</p>
+<h2>Score Breakdown</h2>
+<p>| Criterion | Score | Confidence | Key Finding |
+|-----------|-------|------------|-------------|
+| Testing &amp; Quality Assurance | 1/10 | high | Zero test files exist despite full pytest infrastructure being configured |
+| Code Hygiene &amp; Maintainability | 6/10 | medium | Ruff, mypy strict, and pre-commit configured but untested against real code |
+| Security Posture | 5/10 | high | Good secret exclusions and gitleaks hooks, but no dependency scanning or CI security steps |
+| CI/CD Pipeline | 5/10 | high | Bitbucket Pipelines runs lint+test in parallel, but no security, type checking, or deploy steps |
+| Infrastructure &amp; Deployment | 3/10 | high | No Dockerfile, IaC, deployment config, or environment separation |
+| Observability &amp; Reliability | 1/10 | high | No logging, metrics, error handling, or monitoring — no runtime code exists |
+| Documentation &amp; Knowledge | 8/10 | high | Excellent README, architecture docs, contributing guide, and agent documentation |
+| Dependency Management | 4/10 | high | No lock file committed; no vulnerability scanning or update automation |
+| Release &amp; Change Management | 6/10 | high | Semver with changelog and bump script, but no CI-based release automation |
+| Git &amp; Collaboration Practices | 7/10 | high | Strong gitignore, pre-commit hooks, and gitlint configured; existing commits don't follow conventions |
+| Developer &amp; Agent Experience | 8/10 | high | One-command setup, comprehensive Makefile, clear onboarding docs |
+| AI Agent Readiness | 8/10 | high | Exceptional agent instructions across CLAUDE.md, AGENTS.md, and 14 specialized casts |</p>
+<h2>Top Issues</h2>
+<ul>
+<li><strong>No source code exists under <code>src/</code></strong> — the entire project is scaffolding with zero application logic (testing, security, observability, infra)</li>
+<li><strong>Zero test files</strong> despite pytest, pytest-cov, and CI test steps being configured (testing)</li>
+<li><strong>No deployment mechanism</strong> — no Dockerfile, IaC, deploy steps in CI, or DAG deployment config (infrastructure)</li>
+<li><strong>No logging, metrics, or error handling</strong> — no observability instrumentation of any kind (observability)</li>
+<li><strong>No lock file committed</strong> — dependency resolution is non-deterministic across environments (dependencies)</li>
+<li><strong>No dependency vulnerability scanning</strong> — no pip-audit, safety, or Snyk in CI or dev dependencies (security)</li>
+<li><strong>No environment separation</strong> — single <code>.env.example</code> with no dev/staging/prod differentiation (infrastructure)</li>
+<li><strong>Security scanning only runs locally</strong> via pre-commit hooks, not enforced in CI (security, CI/CD)</li>
+<li><strong>Mypy not in CI</strong> — strict type checking configured in pyproject.toml but absent from pipeline (CI/CD)</li>
+<li><strong>Existing commit messages violate conventions</strong> — gitlint is configured but early commits don't follow <code>&lt;type&gt;: &lt;desc&gt;</code> format (git)</li>
+</ul>
+<h2>Inconclusive Areas</h2>
+<ul>
+<li><strong>Dependency vulnerability scanning</strong> may be handled at the Bitbucket workspace/organization level outside this repo (security)</li>
+<li><strong>Deployment and orchestration</strong> may be planned for a separate infra repo; docs reference a "production pipeline schedule" (infrastructure)</li>
+<li><strong>Branch protection rules and required status checks</strong> are configured in Bitbucket UI and cannot be verified from the repo alone (CI/CD)</li>
+<li><strong>PR templates and CODEOWNERS</strong> may be configured via Bitbucket web UI rather than in-repo files (git)</li>
+<li><strong>Pipeline monitoring infrastructure</strong> (retry/SLA config, Grafana/PagerDuty alerting) may be planned for a separate platform repo (observability)</li>
+<li><strong>Agent instructions quality</strong> cannot be validated in practice since no source code exists to test against (AI readiness)</li>
+<li><strong>Inline code documentation quality</strong> cannot be assessed as <code>src/</code> directory is empty (documentation)</li>
+<li><strong>Actual code quality</strong> — with no source code present, type annotation usage and suppression patterns cannot be evaluated (code quality)</li>
+<li><strong>Pre-commit hook enforcement</strong> — hooks may or may not be installed consistently across developer environments (code quality, CI/CD)</li>
+</ul>
+<h2>Recommendations</h2>
+<h3>High Priority</h3>
+<ol>
+<li><strong>Add initial source code and tests</strong> — Create at least one module under <code>src/</code> with corresponding tests under <code>tests/</code> to validate the full <code>make check</code> pipeline works end-to-end. Without this, all configured tooling is theoretical.</li>
+<li><strong>Commit a lock file</strong> — Adopt <code>uv</code>, <code>poetry</code>, or <code>pip-compile</code> to generate and commit a lock file for reproducible installs across CI and developer environments.</li>
+<li><strong>Add deployment configuration</strong> — Implement deployment automation appropriate for the pipeline type (e.g., Dockerfile + orchestration, Airflow DAG deployment, or Spark submit scripts) and add deploy steps to the CI pipeline.</li>
+</ol>
+<h3>Medium Priority</h3>
+<ol>
+<li><strong>Add dependency vulnerability scanning to CI</strong> — Include <code>pip-audit --strict</code> as a CI pipeline step to catch known vulnerabilities on every push.</li>
+<li><strong>Enforce security scanning in CI</strong> — Add gitleaks or similar secret scanning to <code>bitbucket-pipelines.yml</code> so it cannot be bypassed with <code>--no-verify</code>.</li>
+<li><strong>Add mypy to CI pipeline</strong> — Include a typecheck step running <code>mypy src/</code> alongside lint and test to enforce the strict type checking already configured.</li>
+<li><strong>Implement environment-specific configuration</strong> — Use <code>pydantic-settings</code> or <code>python-decouple</code> with separate configs for dev/staging/prod environments.</li>
+<li><strong>Add coverage threshold enforcement</strong> — Add <code>--cov-fail-under=80</code> to pytest addopts in <code>pyproject.toml</code> and the CI pipeline.</li>
+</ol>
+<h3>Low Priority</h3>
+<ol>
+<li><strong>Add a Makefile help target</strong> — Include a self-documenting <code>help</code> target that lists available commands and descriptions.</li>
+<li><strong>Add <code>.editorconfig</code></strong> — Configure indent size, charset, and line endings for cross-editor consistency.</li>
+<li><strong>Tag the initial release</strong> — Run <code>git tag -a v0.1.0 -m 'release v0.1.0'</code> and push to establish the versioning convention in git history.</li>
+</ol>
+<hr />
+<h2>Scoring Cost</h2>
+<p>| Metric | Value |
+|--------|-------|
+| Total cost | $2.47 |
+| Input tokens | 1,299,939 |
+| Output tokens | 28,424 |
+| Total tokens | 1,328,363 |</p>

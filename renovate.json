@@ -1,0 +1,16 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "packageRules": [
+    {
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    }
+  ],
+  "pip_requirements": {
+    "fileMatch": ["requirements\\.lock$", "requirements-dev\\.lock$"]
+  },
+  "labels": ["dependencies"],
+  "prConcurrentLimit": 5,
+  "schedule": ["before 8am on monday"]
+}

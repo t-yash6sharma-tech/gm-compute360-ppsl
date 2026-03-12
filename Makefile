@@ -1,4 +1,4 @@
-.PHONY: lint format test check clean typecheck release
+.PHONY: lint format test check clean typecheck release lock
 
 lint:
 	ruff check src/ tests/
@@ -17,6 +17,10 @@ check: lint test
 
 typecheck:
 	mypy src/
+
+lock:
+	pip-compile --strip-extras --output-file=requirements.lock pyproject.toml
+	pip-compile --strip-extras --extra=dev --output-file=requirements-dev.lock pyproject.toml
 
 clean:
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true

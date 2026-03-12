@@ -1,38 +1,91 @@
-image: python:3.11-slim
+image: python:3.11.9-slim
 
 definitions:
+  caches:
+    pip-dev: ~/.cache/pip
+
   steps:
     - step: &lint
         name: Lint
         caches:
-          - pip
+          - pip-dev
         script:
           - pip install -e ".[dev]"
           - ruff check src/ tests/
+
     - step: &test
         name: Test
         caches:
-          - pip
+          - pip-dev
         script:
           - pip install -e ".[dev]"
           - pytest tests/ -v --tb=short --junitxml=test-results/results.xml
+          - |
+            TEST_COUNT=$(pytest tests/ --collect-only -q 2>/dev/null | tail -1 | grep -oP '^\d+' || echo "0")
+            if [ "$TEST_COUNT" -eq 0 ]; then
+              echo "ERROR: No tests were collected. Add tests before merging."
+              exit 1
+            fi
         artifacts:
           - test-results/**
+
+    - step: &security-scan
+        name: Security Scan
+        caches:
+          - pip-dev
+        script:
+          - pip install -e ".[dev]"
+          - apt-get update && apt-get install -y git
+          - pip install gitleaks-py || true
+          - |
+            curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.18.2/gitleaks_8.18.2_linux_x64.tar.gz \
+              | tar -xz -C /usr/local/bin gitleaks
+          - gitleaks detect --source . --verbose --no-git
+
+    - step: &build
+        name: Build
+        caches:
+          - pip-dev
+        script:
+          - pip install build
+          - python -m build
+        artifacts:
+          - dist/**
 
 pipelines:
   default:
     - parallel:
         - step: *lint
         - step: *test
+        - step: *security-scan
 
   pull-requests:
     "**":
       - parallel:
           - step: *lint
           - step: *test
+          - step: *security-scan
 
   branches:
     master:
       - parallel:
           - step: *lint
           - step: *test
+          - step: *security-scan
+      - step: *build
+
+  tags:
+    "v*":
+      - parallel:
+          - step: *lint
+          - step: *test
+      - step:
+          name: Release Build
+          caches:
+            - pip-dev
+          script:
+            - pip install build
+            - python -m build
+            - echo "Built release artifacts for tag $BITBUCKET_TAG"
+          artifacts:
+            - dist/**
