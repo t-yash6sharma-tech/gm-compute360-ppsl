@@ -70,9 +70,7 @@ class PipelineConfig:
         end_date = _parse_date("PIPELINE_END_DATE")
 
         if end_date < start_date:
-            raise ConfigError(
-                f"PIPELINE_END_DATE ({end_date}) must be >= PIPELINE_START_DATE ({start_date})"
-            )
+            raise ConfigError(f"PIPELINE_END_DATE ({end_date}) must be >= PIPELINE_START_DATE ({start_date})")
 
         version = _read_version()
 

@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    import pytest
+import pytest
 
 from gm_compute360.observability import ErrorReporter, MetricsCollector, get_logger, get_secret, with_retry
 
@@ -50,7 +48,7 @@ class TestMetricsCollector:
         m.reset()
         assert len(m._counters) == 0
 
-    def test_flush_logs_metrics(self, caplog: "pytest.LogCaptureFixture") -> None:
+    def test_flush_logs_metrics(self, caplog: pytest.LogCaptureFixture) -> None:
         m = MetricsCollector(prefix="test")
         m.increment("rows", 5)
         m.gauge("memory", 256.0)
@@ -60,7 +58,7 @@ class TestMetricsCollector:
 
 
 class TestErrorReporter:
-    def test_capture_logs_error(self, caplog: "pytest.LogCaptureFixture") -> None:
+    def test_capture_logs_error(self, caplog: pytest.LogCaptureFixture) -> None:
         reporter = ErrorReporter()
         reporter.capture(ValueError("test error"), context={"job": "test"})
         assert any("test error" in r.getMessage() for r in caplog.records)
@@ -69,7 +67,7 @@ class TestErrorReporter:
         reporter = ErrorReporter.from_env()
         assert reporter._sentry_enabled is False
 
-    def test_capture_message(self, caplog: "pytest.LogCaptureFixture") -> None:
+    def test_capture_message(self, caplog: pytest.LogCaptureFixture) -> None:
         reporter = ErrorReporter()
         with caplog.at_level(logging.WARNING):
             reporter.capture_message("test warning", context={"job": "test"})
@@ -77,16 +75,16 @@ class TestErrorReporter:
 
 
 class TestGetSecret:
-    def test_reads_from_env(self, monkeypatch: "pytest.MonkeyPatch") -> None:
+    def test_reads_from_env(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("MY_SECRET", "secret_value")
         assert get_secret("MY_SECRET") == "secret_value"
 
-    def test_returns_default(self, monkeypatch: "pytest.MonkeyPatch") -> None:
+    def test_returns_default(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv("MISSING_SECRET", raising=False)
         monkeypatch.delenv("SECRETS_MANAGER_PREFIX", raising=False)
         assert get_secret("MISSING_SECRET", default="fallback") == "fallback"
 
-    def test_raises_when_missing(self, monkeypatch: "pytest.MonkeyPatch") -> None:
+    def test_raises_when_missing(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.delenv("NO_SUCH_SECRET", raising=False)
         monkeypatch.delenv("SECRETS_MANAGER_PREFIX", raising=False)
         with __import__("pytest").raises(KeyError, match="NO_SUCH_SECRET"):
@@ -120,7 +118,7 @@ class TestWithRetry:
         assert fail_twice() == "recovered"
         assert call_count == 3
 
-    def test_logs_success_on_retry(self, caplog: "pytest.LogCaptureFixture") -> None:
+    def test_logs_success_on_retry(self, caplog: pytest.LogCaptureFixture) -> None:
         call_count = 0
 
         @with_retry(max_attempts=3, initial_delay=0.01)
@@ -140,8 +138,5 @@ class TestWithRetry:
         def always_fail() -> None:
             raise RuntimeError("permanent")
 
-        try:
+        with pytest.raises(RuntimeError, match="permanent"):
             always_fail()
-            assert False, "Should have raised"
-        except RuntimeError:
-            pass

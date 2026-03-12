@@ -1,6 +1,6 @@
 [build-system]
 requires = ["setuptools~=68.0", "wheel"]
-build-backend = "setuptools.backends._legacy:_Backend"
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "gm-compute360-ppsl"
@@ -32,7 +32,7 @@ select = ["E", "F", "W", "I", "N", "UP", "S", "B", "A", "C4", "SIM"]
 ignore = ["S101"]  # allow assert in tests
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S101"]
+"tests/**/*.py" = ["S101", "S108"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

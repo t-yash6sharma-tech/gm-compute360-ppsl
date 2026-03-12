@@ -132,8 +132,8 @@ class Pipeline:
             total = len(txns)
             success = sum(1 for t in txns if t.status == "SUCCESS")
             failure = sum(1 for t in txns if t.status == "FAILURE")
-            gmv = sum(t.txn_amount for t in txns)
-            nmv = sum(t.txn_amount for t in txns if t.status == "SUCCESS")
+            gmv = sum((t.txn_amount for t in txns), Decimal(0))
+            nmv = sum((t.txn_amount for t in txns if t.status == "SUCCESS"), Decimal(0))
             rate = Decimal(success) / Decimal(total) if total else Decimal(0)
 
             results.append(

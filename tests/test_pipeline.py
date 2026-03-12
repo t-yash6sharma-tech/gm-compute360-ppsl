@@ -100,9 +100,17 @@ class TestValidate:
     def test_valid_metrics(self, pipeline: Pipeline) -> None:
         metrics = [
             MerchantMetric(
-                "M1", date(2026, 3, 1), "UPI", 10, 8, 2,
-                Decimal("1000"), Decimal("800"), Decimal("0.8"),
-                date.today(), "0.1.0",
+                "M1",
+                date(2026, 3, 1),
+                "UPI",
+                10,
+                8,
+                2,
+                Decimal("1000"),
+                Decimal("800"),
+                Decimal("0.8"),
+                date.today(),
+                "0.1.0",
             ),
         ]
         pipeline.validate(metrics)  # should not raise
@@ -110,9 +118,17 @@ class TestValidate:
     def test_negative_txn_count_raises(self, pipeline: Pipeline) -> None:
         metrics = [
             MerchantMetric(
-                "M1", date(2026, 3, 1), "UPI", -1, 0, 0,
-                Decimal("0"), Decimal("0"), Decimal("0"),
-                date.today(), "0.1.0",
+                "M1",
+                date(2026, 3, 1),
+                "UPI",
+                -1,
+                0,
+                0,
+                Decimal("0"),
+                Decimal("0"),
+                Decimal("0"),
+                date.today(),
+                "0.1.0",
             ),
         ]
         with pytest.raises(ValueError, match="Negative txn_count"):
@@ -121,9 +137,17 @@ class TestValidate:
     def test_nmv_exceeds_gmv_raises(self, pipeline: Pipeline) -> None:
         metrics = [
             MerchantMetric(
-                "M1", date(2026, 3, 1), "UPI", 1, 1, 0,
-                Decimal("100"), Decimal("200"), Decimal("1"),
-                date.today(), "0.1.0",
+                "M1",
+                date(2026, 3, 1),
+                "UPI",
+                1,
+                1,
+                0,
+                Decimal("100"),
+                Decimal("200"),
+                Decimal("1"),
+                date.today(),
+                "0.1.0",
             ),
         ]
         with pytest.raises(ValueError, match="NMV exceeds GMV"):

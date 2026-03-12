@@ -24,4 +24,5 @@ class TestMain:
         monkeypatch.delenv("DRY_RUN", raising=False)
         main(["--dry-run"])
         import os
+
         assert os.environ.get("DRY_RUN") == "true"
