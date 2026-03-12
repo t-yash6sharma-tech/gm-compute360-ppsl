@@ -552,6 +552,102 @@
       "branch": "",
       "depends_on": "",
       "category": ""
+    },
+    {
+      "id": "47",
+      "task": "No coverage threshold enforcement configured despite pytest-cov being available -- Add --cov-fail-under=80 to pytest addopts in pyproject.toml and to the CI pipeline pytest command.",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-12T16-41-57/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": "testing"
+    },
+    {
+      "id": "48",
+      "task": "mypy typecheck is not included in the CI pipeline \u2014 only ruff check runs in the lint step. The Makefile has a separate 'typecheck' target but CI doesn't call it. -- Add a mypy step to bitbucket-pipelines.yml so type checking is enforced in CI, not just locally.",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-12T16-41-57/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": "code_quality"
+    },
+    {
+      "id": "49",
+      "task": "ruff-format is configured in pre-commit but not enforced in CI. CI only runs 'ruff check', not 'ruff format --check'. -- Add 'ruff format --check src/ tests/' to the CI lint step to catch formatting issues that bypass pre-commit.",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-12T16-41-57/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": "code_quality"
+    },
+    {
+      "id": "50",
+      "task": "No dedicated SAST tool (bandit, semgrep, or SonarQube) beyond ruff's S rules. Ruff's flake8-bandit subset is lighter than full bandit. -- Add bandit to CI pipeline or pre-commit hooks for deeper security analysis: `pip install bandit && bandit -r src/`",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-12T16-41-57/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": "security"
+    },
+    {
+      "id": "51",
+      "task": "No dependency vulnerability scanning (pip-audit, safety, or Snyk) in CI. Renovate updates dependencies but does not scan for known CVEs. -- Add pip-audit or safety to the CI pipeline: `pip install pip-audit && pip-audit` as a step in bitbucket-pipelines.yml",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-12T16-41-57/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": "security"
+    },
+    {
+      "id": "52",
+      "task": "Data dictionary and pipeline architecture docs contain placeholder sections marked 'to be implemented' (e.g., error handling, detailed data flow diagram). -- Update placeholder sections as pipeline implementation progresses; track these as tasks to ensure they don't remain indefinitely.",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-12T16-41-57/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": "documentation"
+    },
+    {
+      "id": "53",
+      "task": "No lock file committed. The Makefile defines a `make lock` target using pip-compile but no requirements.lock or requirements-dev.lock files exist in the repo. -- Run `make lock` and commit the resulting requirements.lock and requirements-dev.lock files. Use these in CI for reproducible installs (`pip install -r requirements-dev.lock` instead of `pip install -e .[dev]`).",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "high",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-12T16-41-57/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": "dependencies"
+    },
+    {
+      "id": "54",
+      "task": "Enforce commit-message linting in CI as a backstop (e.g., gitlint step in bitbucket-pipelines.yml) and ensure pre-commit hooks are installed for all contributors -- Add a CI step that runs gitlint on commit messages (e.g., `gitlint --commits origin/master..HEAD`) to catch convention violations that bypass local pre-commit hooks.",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-12T16-41-57/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": ""
     }
   ],
   "archive": []
