@@ -1,0 +1,96 @@
+<h1>Repository Maturity Report</h1>
+<p><strong>Score</strong>: 98/120 (81.7%, B)
+<strong>Date</strong>: 2026-03-12
+<strong>Repository</strong>: gm-compute360-ppsl</p>
+<h2>Summary</h2>
+<p>This repository demonstrates strong engineering maturity across nearly all dimensions, earning a solid B grade at the "Mature" level. Key strengths include excellent documentation, robust CI/CD with parallel quality gates, and outstanding AI agent readiness with layered instruction files. The biggest gaps are minor: commit message conventions are not consistently enforced in practice, dependency lock files are not committed, and the sentry-sdk dependency is missing from pyproject.toml.</p>
+<h2>Score Breakdown</h2>
+<p>| Criterion | Score | Confidence | Key Finding |
+|-----------|-------|------------|-------------|
+| Testing &amp; Quality Assurance | 8/10 | high | Good test-to-source ratio with 80% coverage enforcement; all unit-level, no integration tests |
+| Code Hygiene &amp; Maintainability | 9/10 | high | Ruff + mypy strict + pre-commit hooks; only 4 quality suppressions across entire codebase |
+| Security Posture | 8/10 | high | Multi-layered secret scanning (gitleaks, detect-private-key, bandit); AWS Secrets Manager integration |
+| CI/CD Pipeline | 9/10 | high | 5 parallel quality checks on every push/PR; full Docker+PyPI release automation |
+| Infrastructure &amp; Deployment | 8/10 | high | Pinned Docker base image, non-root user, multi-stage build; no IaC in-repo |
+| Observability &amp; Reliability | 7/10 | high | Dedicated observability package with structured logging, metrics, and Sentry; sentry-sdk not declared |
+| Documentation &amp; Knowledge | 9/10 | high | Comprehensive README, architecture docs, data dictionary, and contributing guide |
+| Dependency Management | 8/10 | high | uv.lock committed for reproducibility; Renovate configured for auto-updates |
+| Release &amp; Change Management | 8/10 | high | VERSION + CHANGELOG + tag-triggered CI publish; no releases cut yet |
+| Git &amp; Collaboration Practices | 7/10 | high | Strong gitlint/pre-commit config but recent commits violate conventions |
+| Developer &amp; Agent Experience | 8/10 | high | One-command setup script, comprehensive Makefile; lock files not committed |
+| AI Agent Readiness | 9/10 | high | Exceptional multi-layered agent instructions with 14 topic-specific cast files |</p>
+<h2>Top Issues</h2>
+<ul>
+<li><strong>[Medium]</strong> Recent commits do not follow the defined commit convention (<code>&lt;type&gt;: &lt;description&gt;</code>), suggesting gitlint hooks are not consistently enforced in practice</li>
+<li><strong>[Medium]</strong> sentry-sdk is lazily imported but not listed in pyproject.toml — no optional extras group or install documentation</li>
+<li><strong>[Medium]</strong> Dockerfile hardcodes runtime dependencies separately from pyproject.toml, risking version drift between the two sources</li>
+<li><strong>[Medium]</strong> No committed dependency lock files (requirements.lock, requirements-dev.lock) despite <code>make lock</code> target existing</li>
+<li><strong>[Low]</strong> No integration tests — all tests are unit-level with mocked dependencies</li>
+<li><strong>[Low]</strong> No staging/production environment progression — master merges go directly to ECR</li>
+<li><strong>[Low]</strong> structlog is declared as a runtime dependency but never imported in source code</li>
+<li><strong>[Low]</strong> No ADRs (Architecture Decision Records) for tracking key design decisions</li>
+<li><strong>[Low]</strong> bandit runs twice in CI security-scan step — first invocation failures are swallowed with <code>|| true</code></li>
+<li><strong>[Low]</strong> No .env.example file to document required environment variables</li>
+</ul>
+<h2>Inconclusive Areas</h2>
+<p>| Area | What's Likely External |
+|------|----------------------|
+| Dependency update bot | Renovate/Dependabot may be configured at the Bitbucket workspace level |
+| Branch protection | Required reviewers and status checks are configured in Bitbucket UI |
+| Slack webhook delivery | Cannot verify integration success from config alone |
+| Infrastructure as Code | ECR push suggests external container orchestration (Kubernetes/Terraform in a separate repo) |
+| Deployment orchestration | How containers are deployed/scheduled after ECR push is not visible |
+| Monitoring &amp; alerting | Datadog dashboards, PagerDuty, Grafana likely managed externally |
+| PR templates &amp; CODEOWNERS | Bitbucket manages these via web UI settings |
+| External service dependencies | Whether the pipeline requires docker-compose for local dev or uses cloud credentials only |</p>
+<h2>Recommendations</h2>
+<h3>High Priority</h3>
+<ol>
+<li>
+<p><strong>Enforce commit message conventions</strong>: Ensure <code>pre-commit install</code> is part of onboarding (it's in setup.sh) and make the commitlint CI step a required merge check in Bitbucket. The 5 recent identical "update the foundry fix" commits undermine the well-configured gitlint rules.</p>
+</li>
+<li>
+<p><strong>Commit dependency lock files</strong>: Run <code>make lock</code> and commit the generated lock files. Standardize on one lock mechanism (uv.lock or pip-compile output) for deterministic builds across all environments and CI.</p>
+</li>
+<li>
+<p><strong>Fix Dockerfile dependency drift</strong>: Replace the hardcoded <code>pip install</code> of runtime dependencies in the Dockerfile with <code>pip install -r requirements.lock</code> generated from the project's lock file, ensuring Docker builds use the same versions as development.</p>
+</li>
+</ol>
+<h3>Medium Priority</h3>
+<ol>
+<li>
+<p><strong>Declare sentry-sdk as optional dependency</strong>: Add an <code>[observability]</code> extras group in pyproject.toml so users know how to enable Sentry support (<code>pip install gm-compute360[observability]</code>).</p>
+</li>
+<li>
+<p><strong>Remove unused structlog dependency</strong>: Either remove structlog from pyproject.toml or migrate the custom JsonFormatter to use structlog for its structured logging capabilities.</p>
+</li>
+<li>
+<p><strong>Add a lightweight integration test</strong>: Create a test that exercises the full <code>pipeline.run()</code> path with sample data to complement the existing unit test suite.</p>
+</li>
+<li>
+<p><strong>Add staging deployment gate</strong>: Introduce environment labels (staging → production) or a manual trigger step before production deployment in the CI pipeline.</p>
+</li>
+<li>
+<p><strong>Validate the release pipeline end-to-end</strong>: Cut an initial v0.1.0 tag using <code>make release</code> and push it to exercise the tag-triggered PyPI publish and Docker push pipeline.</p>
+</li>
+</ol>
+<h3>Low Priority</h3>
+<ol>
+<li>
+<p><strong>Add ADRs</strong>: Create a <code>docs/adr/</code> directory to record key design decisions (e.g., Python over Spark, output format choices) for future maintainers.</p>
+</li>
+<li>
+<p><strong>Add an operational runbook</strong>: Create <code>docs/runbook.md</code> covering common pipeline failure scenarios, re-run procedures, and escalation paths.</p>
+</li>
+<li>
+<p><strong>Consolidate bandit CI invocation</strong>: Remove <code>|| true</code> from the first bandit run or combine into a single invocation that produces the JSON artifact and fails on findings.</p>
+</li>
+</ol>
+<hr />
+<h2>Scoring Cost</h2>
+<p>| Metric | Value |
+|--------|-------|
+| Total cost | $2.95 |
+| Input tokens | 1,447,521 |
+| Output tokens | 28,345 |
+| Total tokens | 1,475,866 |</p>

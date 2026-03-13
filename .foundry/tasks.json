@@ -720,6 +720,54 @@
       "branch": "",
       "depends_on": "",
       "category": ""
+    },
+    {
+      "id": "61",
+      "task": "sentry-sdk is not listed as a dependency in pyproject.toml \u2014 it's a lazy import but there's no optional extras group or documentation on how to install it -- Add sentry-sdk as an optional dependency group (e.g., [observability]) in pyproject.toml so users know how to enable Sentry support",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-12T23-02-42/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": "observability"
+    },
+    {
+      "id": "62",
+      "task": "Dockerfile hardcodes runtime dependencies (structlog, datadog) separately from pyproject.toml, risking version drift -- Use pip install --no-deps . with a pre-built wheel or generate a requirements.txt from uv.lock for the Docker build stage",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-12T23-02-42/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": "dependencies"
+    },
+    {
+      "id": "63",
+      "task": "Recent commits do not follow the defined commit convention (e.g., 'update the foundry fix' instead of '<type>: <description>'). The gitlint hook appears to not be enforced in practice. -- Ensure pre-commit hooks are installed in all developer environments (`pre-commit install`). Consider making the commitlint CI step a required check that blocks merges.",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-12T23-02-42/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": "git_practices"
+    },
+    {
+      "id": "64",
+      "task": "No committed dependency lock files (requirements.lock, requirements-dev.lock) despite `make lock` target existing in Makefile -- Run `make lock` and commit the generated lock files to ensure reproducible builds across environments",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-12T23-02-42/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": "developer_experience"
     }
   ],
   "archive": []

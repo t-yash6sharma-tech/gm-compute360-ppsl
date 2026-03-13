@@ -1,0 +1,398 @@
+{
+  "scoring_method": "llm",
+  "overall_score": {
+    "total": "98/120",
+    "percentage": 81.7,
+    "grade": "B",
+    "maturity_level": "Mature",
+    "inconclusive_count": 7
+  },
+  "criteria_scores": {
+    "testing": {
+      "score": 8,
+      "name": "Testing & Quality Assurance",
+      "confidence": "high",
+      "findings": [
+        "4 test files covering all major source modules: config, pipeline, observability, and CLI entry point \u2014 good test-to-source ratio for a 35-file repo",
+        "Tests are well-structured using pytest classes, fixtures (monkeypatch, tmp_path, caplog), and descriptive names that describe behavior being tested",
+        "Coverage threshold of 80% enforced both in pyproject.toml (--cov-fail-under=80) and CI pipeline (bitbucket-pipelines.yml:31)",
+        "CI runs tests on every push, all PRs, master merges, and tag releases \u2014 with a zero-test guard that fails the build if no tests are collected",
+        "Tests cover critical paths including edge cases: invalid dates, malformed records, negative counts, NMV exceeding GMV, retry logic, signal handling, missing config"
+      ],
+      "issues": [
+        {
+          "severity": "low",
+          "issue": "No conftest.py for shared fixtures \u2014 the config/pipeline fixture is duplicated or scoped per file",
+          "recommendation": "Extract common fixtures (e.g., PipelineConfig, Pipeline) into tests/conftest.py to reduce duplication"
+        },
+        {
+          "severity": "low",
+          "issue": "No integration tests \u2014 all tests are unit-level with mocked/stubbed dependencies",
+          "recommendation": "Consider adding a lightweight integration test that exercises the full pipeline.run() path with sample data"
+        },
+        {
+          "severity": "low",
+          "issue": "No property-based or fuzz testing for data transformation logic",
+          "recommendation": "Consider hypothesis for property-based tests on transform/aggregate functions to catch edge cases in decimal handling"
+        }
+      ],
+      "inconclusive_aspects": []
+    },
+    "code_quality": {
+      "score": 9,
+      "name": "Code Hygiene & Maintainability",
+      "confidence": "high",
+      "findings": [
+        "Ruff configured with comprehensive rule set (E, F, W, I, N, UP, S, B, A, C4, SIM) in pyproject.toml, enforced in both pre-commit and CI as blocking gates",
+        "mypy strict mode enabled in pyproject.toml with dedicated CI step; source code consistently uses type annotations (75 annotation occurrences across 8 source files)",
+        "Pre-commit hooks include ruff lint+format, trailing-whitespace, end-of-file-fixer, check-yaml, detect-private-key, gitleaks secret scanning, and gitlint for commit messages",
+        "CI pipeline (bitbucket-pipelines.yml) runs lint, typecheck, test, security-scan, and commitlint in parallel as blocking steps on all branches and PRs",
+        "Only 4 quality suppressions in source code (1 noqa, 3 type: ignore) \u2014 all with clear justification; no evidence of systematic bypassing",
+        "Coverage enforcement at 80% threshold via pytest --cov-fail-under=80 in both Makefile and CI; security tooling includes bandit SAST and pip-audit dependency scanning"
+      ],
+      "issues": [
+        {
+          "severity": "low",
+          "issue": "mypy excludes tests/ directory and uses ignore_missing_imports=true, reducing type-checking coverage",
+          "recommendation": "Consider adding type stubs for key dependencies and enabling mypy on test files (possibly with relaxed settings) to catch type errors in tests"
+        },
+        {
+          "severity": "low",
+          "issue": "No Dockerfile linting (hadolint) configured despite Docker being used in CI",
+          "recommendation": "Add hadolint to pre-commit or CI to catch Dockerfile best-practice violations"
+        }
+      ],
+      "inconclusive_aspects": []
+    },
+    "security": {
+      "score": 8,
+      "name": "Security Posture",
+      "confidence": "high",
+      "findings": [
+        "Strong .gitignore: excludes .env, .env.*, *.pem, *.key, *.p12, *.pfx \u2014 all major credential file types covered.",
+        "Comprehensive CI security scanning: dedicated 'Security Scan' step in bitbucket-pipelines.yml runs gitleaks (secret detection), pip-audit (dependency vulnerability scanning), and bandit (SAST) on every pipeline run.",
+        "Pre-commit hooks include detect-private-key and gitleaks for secret leak prevention before code even reaches CI.",
+        "AWS Secrets Manager integration via src/gm_compute360/observability/secrets.py with env var fallback \u2014 no hardcoded secrets found anywhere in source.",
+        "Dockerfile follows best practices: non-root user (pipeline:1000), multi-stage build, no secrets in build args, --no-cache-dir for pip.",
+        "Ruff configured with S (flake8-bandit) lint rules enabled, providing additional SAST coverage during linting. Config in pyproject.toml also includes pip-audit and bandit as dev dependencies."
+      ],
+      "issues": [
+        {
+          "severity": "low",
+          "issue": "No .env.example file found to document required environment variables for developers",
+          "recommendation": "Add a .env.example with placeholder values (e.g., PIPELINE_START_DATE=2024-01-01) so developers know which env vars are needed without risking real secret leakage."
+        },
+        {
+          "severity": "low",
+          "issue": "No explicit Dependabot or Renovate config for automated dependency update PRs",
+          "recommendation": "Add a dependency update bot (Renovate or Dependabot equivalent for Bitbucket) to receive automated PRs when dependencies have known vulnerabilities, complementing the existing pip-audit CI check."
+        }
+      ],
+      "inconclusive_aspects": [
+        "Automated dependency update bot (Renovate/Dependabot) may be configured at the Bitbucket workspace level rather than in-repo"
+      ]
+    },
+    "cicd": {
+      "score": 9,
+      "name": "CI/CD Pipeline",
+      "confidence": "high",
+      "findings": [
+        "Comprehensive Bitbucket Pipelines CI with 5 parallel quality checks on every push and PR: lint, typecheck, test, security scan, and commit message lint",
+        "Strong quality gates enforced: pytest coverage threshold at 80% (--cov-fail-under=80 in both CI and pyproject.toml), ruff format --check and ruff check block on failure, mypy --strict blocks on failure, empty test suite detection fails the build",
+        "Security scanning pipeline includes gitleaks (secret detection), pip-audit (dependency vulnerabilities), and bandit (SAST) \u2014 all running in CI",
+        "Full deployment automation: Docker build & push to AWS ECR on master merge, PyPI publish via twine on version tags (v*), with Slack failure notifications at each stage",
+        "CI efficiency features: pip caching, parallel step execution across all pipeline triggers, artifact collection for test results and bandit reports",
+        "Pre-commit hooks configured with ruff, gitlint, gitleaks, and standard checks (trailing whitespace, private key detection, merge conflict detection) providing local quality enforcement before CI"
+      ],
+      "issues": [
+        {
+          "severity": "low",
+          "issue": "bandit runs twice in security-scan step \u2014 first with `|| true` (JSON output) then without, meaning a failure in the first run is swallowed",
+          "recommendation": "Remove `|| true` from the first bandit invocation or combine into a single run that both produces the JSON artifact and fails on findings"
+        },
+        {
+          "severity": "low",
+          "issue": "gitleaks installation in CI uses a hardcoded URL with curl, which is fragile and not version-pinned via a package manager",
+          "recommendation": "Consider using the official gitleaks Bitbucket pipe or pinning via a requirements file for reproducibility"
+        },
+        {
+          "severity": "low",
+          "issue": "No visible staging/production environment progression \u2014 master merges go directly to ECR with no deployment gate or staging step",
+          "recommendation": "Consider adding a deployment step with environment labels (staging \u2192 production) or manual trigger for production deployment"
+        }
+      ],
+      "inconclusive_aspects": [
+        "Branch protection settings (required reviewers, required status checks) are configured in Bitbucket UI and cannot be verified from repo alone",
+        "Slack webhook integration success/delivery cannot be verified from config alone"
+      ]
+    },
+    "infrastructure": {
+      "score": 8,
+      "name": "Infrastructure & Deployment",
+      "confidence": "high",
+      "findings": [
+        "Dockerfile uses pinned base image (python:3.11.9-slim), multi-stage build (base \u2192 production), non-root USER directive, and a well-maintained .dockerignore",
+        "Comprehensive CI pipeline in bitbucket-pipelines.yml with parallel lint/typecheck/test/security-scan steps, Docker build+push to ECR on master, and PyPI publish on tags",
+        "Environment separation via config/{development,staging,production}.env files loaded by config.py with env-var override precedence",
+        "Secrets management module (observability/secrets.py) with AWS Secrets Manager integration and env-var fallback \u2014 no secrets hardcoded",
+        "Build and packaging properly configured via pyproject.toml with setuptools, Makefile targets for lint/test/docker/release, and a VERSION-based release workflow",
+        "No IaC or orchestration config (Kubernetes, Terraform, etc.) found in this repo \u2014 likely managed externally"
+      ],
+      "issues": [
+        {
+          "severity": "low",
+          "issue": "Dockerfile installs runtime deps manually (line 12) rather than from pyproject.toml, creating a risk of dependency drift between the two sources",
+          "recommendation": "Use a requirements.lock file generated by pip-compile (already in Makefile) and pip install -r requirements.lock in the base stage"
+        },
+        {
+          "severity": "low",
+          "issue": "Docker image is also tagged 'latest' on every master push (line 135), which can cause ambiguity in deployments",
+          "recommendation": "Consider removing the 'latest' tag or only applying it on release tags to avoid confusion"
+        },
+        {
+          "severity": "low",
+          "issue": "CI pipeline installs dependencies from scratch in every step rather than using a shared cached install or artifact",
+          "recommendation": "Consider using a dedicated dependency-install step whose output is shared via artifacts to reduce build time"
+        }
+      ],
+      "inconclusive_aspects": [
+        "Infrastructure as Code (Kubernetes, Terraform, etc.) likely lives in a separate infra repository \u2014 no IaC found here but ECR push suggests external container orchestration",
+        "Deployment orchestration (how containers are actually deployed/scheduled after ECR push) is not visible from this repo"
+      ]
+    },
+    "observability": {
+      "score": 7,
+      "name": "Observability & Reliability",
+      "confidence": "high",
+      "findings": [
+        "Dedicated observability package (src/gm_compute360/observability/) with structured JSON logging, metrics collection, error reporting, retry logic, and secrets management \u2014 well-organized and cohesive.",
+        "Structured JSON logging via custom JsonFormatter emitting one JSON object per log line with timestamp, level, logger, message, and contextual pipeline fields (job_name, pipeline_run_id, correlation_id). Used consistently across all modules.",
+        "MetricsCollector with pluggable backends: LogBackend (structured log fallback) and StatsdBackend (Datadog DogStatsD via STATSD_HOST env). Supports counters, gauges, and timers. Actively used in Pipeline class to track rows_ingested, rows_skipped, metrics_produced.",
+        "ErrorReporter with optional Sentry integration (lazy import via SENTRY_DSN env var) providing centralized exception capture with context tags. Used in __main__.py for pipeline-level error reporting.",
+        "Graceful shutdown handling: SIGTERM/SIGINT signal handlers flush metrics and exit cleanly. Exponential backoff retry decorator (with_retry) with configurable attempts, delay, and retryable exceptions.",
+        "Comprehensive test suite (tests/test_observability.py) covering logger idempotency, metrics counters/gauges/timers/flush/reset/close, error reporter, secrets, and retry behavior including retry logging \u2014 166 lines of tests."
+      ],
+      "issues": [
+        {
+          "severity": "medium",
+          "issue": "sentry-sdk is not listed as a dependency in pyproject.toml \u2014 it's a lazy import but there's no optional extras group or documentation on how to install it",
+          "recommendation": "Add sentry-sdk as an optional dependency group (e.g., [observability]) in pyproject.toml so users know how to enable Sentry support"
+        },
+        {
+          "severity": "low",
+          "issue": "structlog>=24.1 is declared as a runtime dependency in pyproject.toml but is never imported or used in source code \u2014 the logging module uses stdlib logging with a custom JsonFormatter",
+          "recommendation": "Either remove structlog from dependencies or migrate the logging module to use structlog for its superior structured logging capabilities"
+        },
+        {
+          "severity": "low",
+          "issue": "No distributed tracing or correlation ID propagation mechanism beyond the field being supported in log output",
+          "recommendation": "Consider adding OpenTelemetry SDK or at minimum generating and propagating a correlation_id/pipeline_run_id through all log entries for end-to-end trace correlation"
+        },
+        {
+          "severity": "low",
+          "issue": "No circuit breaker pattern for external dependencies (data sources, output stores)",
+          "recommendation": "Consider adding pybreaker or a lightweight circuit breaker when external data-source integrations are implemented"
+        }
+      ],
+      "inconclusive_aspects": [
+        "External monitoring/alerting infrastructure (Datadog dashboards, PagerDuty, Grafana) likely lives outside this repo \u2014 docs reference Sentry and StatsD but no evidence of dashboard or alerting configuration in-repo",
+        "SLA configs and failure alerting for the pipeline likely managed externally (scheduler/orchestrator level)"
+      ]
+    },
+    "documentation": {
+      "score": 9,
+      "name": "Documentation & Knowledge",
+      "confidence": "high",
+      "findings": [
+        "Excellent README with clear purpose, setup instructions, usage examples, project structure, and CI/CD overview \u2014 a new developer can get running from README alone",
+        "Comprehensive docs/ directory with pipeline-architecture.md (5-stage pipeline description, data flow diagrams, config table, observability section) and data-dictionary.md (full input/output schemas, business rules, lineage, schema change policy)",
+        "Strong inline documentation: all source files have module-level docstrings with usage examples, every class and method has descriptive docstrings, and helper functions are documented",
+        "Well-maintained supporting docs: CONTRIBUTING.md (setup, branching, commits, PR checklist, rollback procedures), CHANGELOG.md (Keep a Changelog format), SECURITY.md, AGENTS.md with cast directory for AI agents, CLAUDE.md with agent instructions",
+        "Data pipeline-specific documentation is thorough: data lineage diagram, business rule definitions (GMV, NMV, success rate), partitioning/idempotency notes, and environment variable configuration table",
+        "Agent documentation (AGENTS.md, CLAUDE.md, docs/instructions.md) is unusually thorough, providing a complete operating contract for AI coding agents"
+      ],
+      "issues": [
+        {
+          "severity": "low",
+          "issue": "No ADRs (Architecture Decision Records) for tracking why key design decisions were made",
+          "recommendation": "Add docs/adr/ directory with lightweight ADRs for decisions like choice of Python over Spark, output format decisions, etc."
+        },
+        {
+          "severity": "low",
+          "issue": "No runbook or operational playbook for production pipeline failures",
+          "recommendation": "Add docs/runbook.md covering common failure scenarios, how to re-run for specific dates, monitoring/alerting checks, and escalation paths"
+        }
+      ],
+      "inconclusive_aspects": []
+    },
+    "dependencies": {
+      "score": 8,
+      "name": "Dependency Management",
+      "confidence": "high",
+      "findings": [
+        "pyproject.toml declares dependencies with compatible-release (~=) and range operators; uv.lock file is committed providing full reproducibility with exact pinned versions and hashes",
+        "Dev and production dependencies are clearly separated via [project.optional-dependencies] dev group in pyproject.toml",
+        "Docker base image is pinned to specific version (python:3.11.9-slim), not 'latest'",
+        "Renovate is configured for automated dependency updates with auto-merge for minor/patch, weekly schedule, and concurrent PR limits",
+        "Vulnerability scanning via pip-audit and bandit runs in CI (security-scan step in bitbucket-pipelines.yml) and is available locally via Makefile audit target",
+        "Dockerfile line 12 hardcodes runtime dependency versions separately from pyproject.toml, creating a maintenance risk for version drift"
+      ],
+      "issues": [
+        {
+          "severity": "medium",
+          "issue": "Dockerfile hardcodes runtime dependencies (structlog, datadog) separately from pyproject.toml, risking version drift",
+          "recommendation": "Use pip install --no-deps . with a pre-built wheel or generate a requirements.txt from uv.lock for the Docker build stage"
+        },
+        {
+          "severity": "low",
+          "issue": "Production dependencies use loose pins (structlog>=24.1, datadog>=0.47,<1) in pyproject.toml manifest",
+          "recommendation": "Acceptable since uv.lock is committed, but consider tightening ranges in pyproject.toml for defense-in-depth"
+        }
+      ],
+      "inconclusive_aspects": []
+    },
+    "release_management": {
+      "score": 8,
+      "name": "Release & Change Management",
+      "confidence": "high",
+      "findings": [
+        "Consistent versioning strategy: VERSION file, pyproject.toml version field, and CHANGELOG.md all kept in sync at 0.1.0",
+        "Well-structured release automation: Makefile `release` target runs bump_version.py to update VERSION, pyproject.toml, and CHANGELOG.md, then commits and tags",
+        "CI/CD has tag-triggered release pipeline (v* tags) with PyPI publish via twine and Docker push to ECR \u2014 full publish automation",
+        "Master branch CI builds and pushes Docker images to ECR with commit-hash tagging",
+        "CHANGELOG.md follows Keep a Changelog format, actively maintained with the initial 0.1.0 release entry",
+        "Documented rollback procedure in CONTRIBUTING.md using git revert workflow, appropriate for a batch data pipeline"
+      ],
+      "issues": [
+        {
+          "severity": "low",
+          "issue": "No git tags exist yet \u2014 the tag-based release pipeline (v* trigger) has likely never been exercised",
+          "recommendation": "Perform a test release using `make release` and push the tag to validate the full CI release pipeline end-to-end"
+        },
+        {
+          "severity": "low",
+          "issue": "VERSION file and pyproject.toml version are duplicated \u2014 risk of drift if someone edits one without the other",
+          "recommendation": "Consider using dynamic versioning (e.g., setuptools-scm or reading VERSION from pyproject.toml) to have a single source of truth"
+        },
+        {
+          "severity": "low",
+          "issue": "No automated changelog generation tool (e.g., towncrier, git-cliff, semantic-release) \u2014 changelog updates rely on manual bump_version.py which only adds a heading without populating entries",
+          "recommendation": "Integrate a tool like towncrier or git-cliff to auto-generate changelog entries from commit messages or fragment files"
+        }
+      ],
+      "inconclusive_aspects": [
+        "Deployment orchestration (how Docker images are deployed from ECR to runtime environment) likely handled externally",
+        "No feature flag infrastructure found \u2014 may not be needed for a batch data pipeline"
+      ]
+    },
+    "git_practices": {
+      "score": 7,
+      "name": "Git & Collaboration Practices",
+      "confidence": "high",
+      "findings": [
+        "Comprehensive .gitignore with well-organized sections covering secrets (.env, *.pem, *.key), Python artifacts (__pycache__, *.pyc, .venv/, dist/, *.egg-info/), testing/linting caches (.pytest_cache/, .ruff_cache/, .mypy_cache/), IDE files (.idea/, .vscode/, *.swp), and OS artifacts (.DS_Store).",
+        "Excellent pre-commit configuration with ruff linting/formatting, trailing-whitespace, end-of-file-fixer, check-yaml, check-added-large-files, check-merge-conflict, detect-private-key, gitlint for commit message enforcement, and gitleaks for secret detection.",
+        "Well-configured .gitlint enforcing commit message format `<type>: <description>` with types: feature, bug, tests, refactor, docs, perf, and 72-char title limit. CI also runs commitlint step on PRs.",
+        "Good .gitattributes with `* text=auto` line ending normalization, language-specific diff drivers (python, markdown), and binary file declarations.",
+        "Recent commit messages (5 identical 'update the foundry fix') do NOT follow the defined convention, suggesting the gitlint hook may not be consistently enforced in practice.",
+        "Bitbucket Pipelines CI runs lint, typecheck, test, security-scan, and commitlint in parallel on all branches and PRs \u2014 strong automation."
+      ],
+      "issues": [
+        {
+          "severity": "medium",
+          "issue": "Recent commits do not follow the defined commit convention (e.g., 'update the foundry fix' instead of '<type>: <description>'). The gitlint hook appears to not be enforced in practice.",
+          "recommendation": "Ensure pre-commit hooks are installed in all developer environments (`pre-commit install`). Consider making the commitlint CI step a required check that blocks merges."
+        },
+        {
+          "severity": "low",
+          "issue": "No CODEOWNERS file found (Bitbucket may use UI-based default reviewers instead).",
+          "recommendation": "If not already configured via Bitbucket default reviewers, set up code ownership to ensure proper review routing."
+        },
+        {
+          "severity": "low",
+          "issue": "No PR template file found in the repository.",
+          "recommendation": "Bitbucket configures PR templates via web UI, so this may already be in place. Verify in Bitbucket settings or add a template to docs/ for reference."
+        }
+      ],
+      "inconclusive_aspects": [
+        "PR templates \u2014 Bitbucket configures these via web UI, not repo files",
+        "CODEOWNERS / default reviewers \u2014 Bitbucket manages this via UI settings",
+        "Branch permissions / merge checks \u2014 configured in Bitbucket settings, not visible in repo"
+      ]
+    },
+    "developer_experience": {
+      "score": 8,
+      "name": "Developer & Agent Experience",
+      "confidence": "high",
+      "findings": [
+        "Comprehensive Makefile with help, lint, format, test, typecheck, coverage, audit, docker, clean, and release targets \u2014 all non-interactive and well-documented with `## ` comments for `make help`.",
+        "One-command bootstrap script (`scripts/setup.sh`) that checks Python version, creates venv, installs dev dependencies, sets up pre-commit hooks, and copies .env.example \u2014 excellent onboarding.",
+        "README has clear Setup section with both quick-start (setup.sh) and manual instructions, plus full command reference for all Make targets and pipeline execution examples.",
+        "Good version pinning: `.python-version` (3.11), `.editorconfig`, pyproject.toml with pinned dependency ranges, ruff/mypy/pytest all configured in pyproject.toml.",
+        "Strong agent configuration: CLAUDE.md with detailed rules, AGENTS.md, .foundry/ directory for task management, pre-commit hooks configured.",
+        "Minor gap: no dependency lock files (requirements.lock / requirements-dev.lock) are committed despite `make lock` target existing. No docker-compose for local service dependencies (may not be needed for this pipeline)."
+      ],
+      "issues": [
+        {
+          "severity": "medium",
+          "issue": "No committed dependency lock files (requirements.lock, requirements-dev.lock) despite `make lock` target existing in Makefile",
+          "recommendation": "Run `make lock` and commit the generated lock files to ensure reproducible builds across environments"
+        },
+        {
+          "severity": "low",
+          "issue": "No docker-compose for local development services",
+          "recommendation": "If the pipeline depends on external services (databases, queues), add a docker-compose.yml. If it's a standalone batch pipeline, this is acceptable as-is."
+        }
+      ],
+      "inconclusive_aspects": [
+        "Whether external service dependencies (databases, data sources) require docker-compose or are accessed via cloud credentials only"
+      ]
+    },
+    "ai_readiness": {
+      "score": 9,
+      "name": "AI Agent Readiness",
+      "confidence": "high",
+      "findings": [
+        "Exceptional agent instructions: CLAUDE.md (80+ lines) + AGENTS.md (69 lines) + docs/instructions.md (78 lines) + 14 topic-specific cast files under .foundry/casts/ provide comprehensive, layered guidance covering code style, testing, security, git workflow, debugging, and task lifecycle.",
+        "Fully deterministic, non-interactive build/test/lint: Makefile provides `make lint`, `make test`, `make check`, `make typecheck`, `make coverage` \u2014 all produce clear pass/fail exit codes. No interactive prompts (`input(`) found in source code.",
+        "Strong type safety: mypy strict mode enabled in pyproject.toml, all 8 source files contain return type annotations (49 occurrences of `-> ` across source). Code uses typed dataclasses (PipelineConfig, Transaction, MerchantMetric).",
+        "Comprehensive pre-commit hooks: ruff lint+format, trailing-whitespace, end-of-file-fixer, check-yaml, check-merge-conflict, detect-private-key, gitlint (commit message lint), gitleaks (secret detection).",
+        "Robust CI pipeline: Bitbucket Pipelines runs lint, typecheck, test, security scan (pip-audit + bandit + gitleaks), and commit lint in parallel on every push and PR. Coverage enforcement at 80% minimum. Zero-test guard prevents empty test suites from passing.",
+        "Complete contribution workflow: CONTRIBUTING.md covers setup (5-step), dev commands, branch naming, commit format, PR checklist, and rollback procedures. .claude/settings.json pre-approves common agent tools. .env.example and .python-version present for reproducible environment."
+      ],
+      "issues": [
+        {
+          "severity": "low",
+          "issue": "No pinned lock file (requirements.lock or requirements-dev.lock) is committed to the repository. The Makefile has a `make lock` target using pip-compile, but the generated lock files are not tracked in git.",
+          "recommendation": "Run `make lock` and commit requirements.lock and requirements-dev.lock so agents get deterministic dependency resolution. Use them in CI (`pip install -r requirements-dev.lock`) instead of `pip install -e '.[dev]'`."
+        },
+        {
+          "severity": "low",
+          "issue": "uv.lock exists but may not be git-tracked (not in .gitignore but located alongside .venv). The project uses pip-compile for locking but doesn't commit the output.",
+          "recommendation": "Standardize on one lock mechanism (uv.lock or pip-compile output) and commit it to version control."
+        },
+        {
+          "severity": "low",
+          "issue": "One dynamic pattern found: `getattr` usage in observability/logging.py. Minimal and not agent-hostile, but worth noting.",
+          "recommendation": "No action needed \u2014 single occurrence is acceptable."
+        }
+      ],
+      "inconclusive_aspects": []
+    }
+  },
+  "penalties": {
+    "god_files": 0,
+    "hardcoded_secrets": 1,
+    "penalty_points": -2
+  },
+  "recommendations": {
+    "critical": [],
+    "high": []
+  },
+  "scoring_cost": {
+    "total_usd": 2.95,
+    "input_tokens": 1447521,
+    "output_tokens": 28345,
+    "total_tokens": 1475866
+  }
+}
