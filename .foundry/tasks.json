@@ -768,6 +768,42 @@
       "branch": "",
       "depends_on": "",
       "category": "developer_experience"
+    },
+    {
+      "id": "65",
+      "task": "with_retry decorator is defined and tested but not applied to any actual pipeline stages (ingest, write) where transient I/O failures are expected -- Apply @with_retry to ingest and write stages once data-source integrations are connected",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-13T14-57-13/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": "observability"
+    },
+    {
+      "id": "66",
+      "task": "No circuit breaker pattern for external dependencies (data sources, output stores, AWS Secrets Manager) -- Consider adding pybreaker or a lightweight circuit breaker when external integrations are implemented",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-13T14-57-13/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": "observability"
+    },
+    {
+      "id": "67",
+      "task": "Update renovate.json to reference uv.lock instead of non-existent requirements.lock and requirements-dev.lock files -- Update renovate.json fileMatch and packageFile patterns to target uv.lock, the actual lock file format used by this project",
+      "assignee": "",
+      "status": "backlog",
+      "priority": "medium",
+      "source": "maturity-score",
+      "ref": ".foundry/score/reports/2026-03-13T14-57-13/MATURITY_SCORECARD.json",
+      "branch": "",
+      "depends_on": "",
+      "category": ""
     }
   ],
   "archive": []

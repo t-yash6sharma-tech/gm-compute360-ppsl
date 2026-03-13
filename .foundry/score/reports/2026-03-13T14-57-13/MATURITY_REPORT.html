@@ -1,0 +1,98 @@
+<h1>Repository Maturity Report</h1>
+<p><strong>Score</strong>: 98/120 (81.7%, B)
+<strong>Date</strong>: 2026-03-13
+<strong>Repository</strong>: gm-compute360-ppsl</p>
+<h2>Summary</h2>
+<p>This repository demonstrates strong maturity across nearly all dimensions, earning a solid B grade with 81.7%. Key strengths include excellent documentation, CI/CD pipeline design, code hygiene (strict mypy, comprehensive ruff rules), and outstanding AI agent readiness. The biggest gaps are in observability (retry logic defined but not applied, no circuit breakers) and git practices (recent commits violate the project's own commit message conventions).</p>
+<h2>Score Breakdown</h2>
+<p>| Criterion | Score | Confidence | Key Finding |
+|-----------|-------|------------|-------------|
+| Testing &amp; Quality Assurance | 8/10 | high | Good test coverage with 80% threshold enforced in CI; all tests are unit-level, no integration tests |
+| Code Hygiene &amp; Maintainability | 9/10 | high | Strict mypy, comprehensive ruff rules, minimal suppressions, clean module structure |
+| Security Posture | 8/10 | high | Multi-layer secret scanning (gitleaks, pre-commit, bandit), AWS Secrets Manager integration, non-root Docker |
+| CI/CD Pipeline | 9/10 | high | Five parallel quality gates on every push/PR, tag-triggered release pipeline, Docker + PyPI publishing |
+| Infrastructure &amp; Deployment | 8/10 | high | Pinned Docker base image, multi-stage build, non-root user; no IaC in repo (likely external) |
+| Observability &amp; Reliability | 7/10 | high | Dedicated observability package with structured logging and metrics; retry decorator unused, no circuit breaker |
+| Documentation &amp; Knowledge | 9/10 | high | Excellent README, architecture docs, data dictionary, contributing guide, and inline docstrings |
+| Dependency Management | 8/10 | high | Modern uv tooling with lock file; Renovate config references non-existent requirements.lock files |
+| Release &amp; Change Management | 8/10 | high | SemVer with automated bump script, tag-triggered CI release; no tags created yet (v0.1.0 untested) |
+| Git &amp; Collaboration Practices | 7/10 | high | Strong .gitignore, pre-commit hooks, gitlint configured; recent commits violate commit conventions |
+| Developer &amp; Agent Experience | 8/10 | high | One-command setup, comprehensive Makefile, .env.example; missing committed lock files |
+| AI Agent Readiness | 9/10 | high | Extensive agent instructions (CLAUDE.md, AGENTS.md), deterministic builds, strict typing |</p>
+<p><strong>Note</strong>: A 2-point penalty was applied for 1 hardcoded secret detected.</p>
+<h2>Top Issues</h2>
+<ul>
+<li><strong>[Medium]</strong> <code>with_retry</code> decorator is defined and tested but not applied to any pipeline I/O stages (ingest, write) where transient failures are expected</li>
+<li><strong>[Medium]</strong> No circuit breaker pattern for external dependencies (data sources, output stores, AWS Secrets Manager)</li>
+<li><strong>[Medium]</strong> Renovate config references <code>requirements.lock</code> and <code>requirements-dev.lock</code> files that don't exist; the repo uses <code>uv.lock</code> instead</li>
+<li><strong>[Medium]</strong> Recent commit messages violate the configured gitlint convention — four consecutive commits say "update the foundry fix" despite requiring <code>&lt;type&gt;: &lt;description&gt;</code> format</li>
+<li><strong>[Medium]</strong> No committed dependency lock files (<code>requirements.lock</code>, <code>requirements-dev.lock</code>) despite having a <code>make lock</code> target</li>
+<li><strong>[Low]</strong> No integration or end-to-end tests — all tests are unit-level with mocked/in-memory data</li>
+<li><strong>[Low]</strong> No health check endpoint or liveness probe for container orchestration environments</li>
+<li><strong>[Low]</strong> CI installs dependencies with <code>pip install -e ".[dev]"</code> without using the lock file, risking version drift</li>
+<li><strong>[Low]</strong> Dockerfile hardcodes runtime dependencies instead of reading from pyproject.toml</li>
+<li><strong>[Low]</strong> CLAUDE.md has duplicated foundry workflow section</li>
+</ul>
+<h2>Inconclusive Areas</h2>
+<ul>
+<li><strong>Org-wide dependency scanning</strong>: Whether Snyk or other workspace-level scanning is configured in Bitbucket beyond this repo's pipeline</li>
+<li><strong>Branch protection</strong>: Bitbucket branch protection settings (required reviewers, required passing builds) are configured via UI and cannot be verified from repo files</li>
+<li><strong>Infrastructure-as-Code</strong>: No IaC or orchestration config (Kubernetes, Terraform) in this repo — likely managed in a separate infrastructure repository</li>
+<li><strong>Container orchestration</strong>: ECS/EKS configuration assumed to be managed externally given ECR push in CI</li>
+<li><strong>External monitoring</strong>: Grafana dashboards, PagerDuty, Datadog monitors likely live outside this repo</li>
+<li><strong>Sentry configuration</strong>: Alert rules managed externally — only SDK integration is in this repo</li>
+<li><strong>Pipeline scheduling</strong>: SLA monitoring (e.g., Airflow DAG) may be in a separate orchestration repo</li>
+<li><strong>Deployment orchestration</strong>: Beyond Docker push to ECR, may use external CD tool like ArgoCD or AWS ECS deploy</li>
+<li><strong>CODEOWNERS / PR templates</strong>: Bitbucket configures these via web UI, not repo files</li>
+</ul>
+<h2>Recommendations</h2>
+<h3>High Priority</h3>
+<ol>
+<li>
+<p><strong>Apply retry logic to pipeline I/O stages</strong> — The <code>with_retry</code> decorator exists and is tested but never used. Apply <code>@with_retry</code> to <code>ingest</code> and <code>write</code> stages to handle transient failures in production.</p>
+</li>
+<li>
+<p><strong>Fix Renovate configuration</strong> — Update <code>renovate.json</code> to reference <code>uv.lock</code> instead of non-existent <code>requirements.lock</code> files, or run <code>make lock</code> and commit the generated lock files.</p>
+</li>
+<li>
+<p><strong>Enforce commit message conventions</strong> — Ensure all developers run <code>pre-commit install</code> so gitlint is enforced locally. Consider squashing the duplicate "update the foundry fix" commits.</p>
+</li>
+</ol>
+<h3>Medium Priority</h3>
+<ol>
+<li>
+<p><strong>Commit dependency lock files</strong> — Run <code>make lock</code> and commit <code>requirements.lock</code> and <code>requirements-dev.lock</code> to ensure reproducible builds, or update CI to install via <code>uv sync</code> from <code>uv.lock</code>.</p>
+</li>
+<li>
+<p><strong>Add integration tests</strong> — Create tests that exercise the pipeline with realistic data files to catch data-layer issues that unit tests with mocked data cannot surface.</p>
+</li>
+<li>
+<p><strong>Add a circuit breaker pattern</strong> — Implement <code>pybreaker</code> or a lightweight circuit breaker for external dependencies when integrations are connected.</p>
+</li>
+<li>
+<p><strong>Validate the release pipeline end-to-end</strong> — Run <code>make release</code> and push the first git tag to exercise the tag-triggered CI pipeline (PyPI publish + Docker build).</p>
+</li>
+<li>
+<p><strong>Remove CLAUDE.md duplication</strong> — The foundry workflow section appears twice; remove the duplicate block.</p>
+</li>
+</ol>
+<h3>Low Priority</h3>
+<ol>
+<li>
+<p><strong>Add health check mechanism</strong> — Add a <code>HEALTHCHECK</code> instruction in the Dockerfile or a file-based liveness probe for container orchestration.</p>
+</li>
+<li>
+<p><strong>Add operational runbook</strong> — Create <code>docs/runbook.md</code> covering common failure modes, re-run procedures, monitoring dashboards, and escalation paths.</p>
+</li>
+<li>
+<p><strong>Generate correlation IDs</strong> — Add correlation_id generation at the pipeline entry point and propagate through log records to enable distributed tracing.</p>
+</li>
+</ol>
+<hr />
+<h2>Scoring Cost</h2>
+<p>| Metric | Value |
+|--------|-------|
+| Total cost | $2.96 |
+| Input tokens | 1,483,352 |
+| Output tokens | 28,008 |
+| Total tokens | 1,511,360 |</p>
